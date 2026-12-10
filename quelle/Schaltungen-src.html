@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Schaltungen-Labor</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#d8dee8;--brand:#0f2a4a;--accent:#2563eb;--pos:#dc2626;--neg:#2563eb;--ok:#059669;--warn:#d97706;--el:#7c3aed;--hh:60px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+header h1{font-size:17px;margin:0;white-space:nowrap;font-weight:700}
+nav{display:flex;gap:6px;overflow-x:auto;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:0;border-radius:999px;padding:9px 14px;font-size:15px;font-weight:600;background:rgba(255,255,255,.12);color:#fff;min-height:40px}
+nav button.on{background:#fff;color:var(--brand)}
+.switch{flex:0 0 auto;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;min-height:40px}
+.switch.on{background:#fde68a;color:#111;border-color:#fde68a}
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;padding:12px;height:calc(100vh - var(--hh));height:calc(100dvh - var(--hh))}
+#stage{position:relative;background:#f4f7fb;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);min-height:300px}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ov{position:absolute;top:10px;right:10px;max-width:min(330px,46%);pointer-events:none}
+#ov .box{background:rgba(255,255,255,.93);border-radius:12px;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.15);font-size:14px}
+#ov .bar{height:14px;border-radius:7px;margin:2px 0 8px}
+#viewbar{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;align-items:center}
+#viewbar button{border:0;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.15);min-height:38px;color:var(--ink)}
+#viewbar span{font-size:12px;color:var(--muted);background:rgba(255,255,255,.8);padding:4px 8px;border-radius:8px}
+#panel{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:600}
+@media (orientation:portrait),(max-width:900px){
+  header h1 .t{display:none}
+  main{display:block;height:auto;padding:10px}
+  #stage{position:sticky;top:var(--hh);z-index:5;margin-bottom:10px;height:50vh}
+  #panel{overflow:visible}
+  #viewbar span{display:none}
+}
+h2{font-size:21px;margin:4px 0 6px}
+h3{font-size:16px;margin:0 0 8px;color:var(--brand)}
+.lead{margin:0 0 10px;color:var(--muted)}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card.real{border-left:5px solid var(--warn)}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin-bottom:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.btn{border:0;border-radius:10px;padding:10px 13px;font-size:15px;font-weight:600;background:#e2e8f0;color:var(--ink);min-height:44px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.on{background:#fde68a;box-shadow:inset 0 0 0 2px var(--warn)}
+.btn.danger{background:#fee2e2;color:#991b1b}
+.btn:active{transform:scale(.97)}
+.seg{display:inline-flex;flex-wrap:wrap;background:#e2e8f0;border-radius:10px;padding:3px;gap:3px}
+.seg .btn{background:transparent;min-height:38px;padding:8px 12px}
+.seg .btn.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.lbl-s{font-size:13px;color:var(--muted);margin:6px 0 4px;font-weight:600}
+.msg{min-height:24px;font-size:15px;color:var(--brand);font-weight:600;padding:6px 10px;border-radius:8px;background:#eff6ff;margin-top:4px}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:6px}
+th,td{border:1px solid var(--line);padding:6px;text-align:center}
+th{background:#f1f5f9;font-weight:600}
+td input{width:100%;border:0;font-size:14.5px;padding:4px;background:#fffbeb;border-radius:4px}
+td .x{border:0;background:none;color:#b91c1c;font-size:18px;padding:2px 6px}
+.chart{width:100%;height:auto;margin-top:8px}
+.q{margin-bottom:12px}
+.q p{margin:0 0 6px;font-weight:600}
+.q .opt{display:block;width:100%;text-align:left;margin-bottom:6px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink);min-height:44px}
+.q .opt.right{border-color:var(--ok);background:#ecfdf5}
+.q .opt.wrong{border-color:#f87171;background:#fef2f2}
+.fb{font-size:14.5px;margin-top:4px}
+.fb.ok{color:#065f46}.fb.no{color:#991b1b}
+.jd{font-size:16px;line-height:2.4}
+.jd select{font-size:16px;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+details{background:#f8fafc;border-radius:10px;padding:8px 12px;margin-top:6px}
+summary{font-weight:700;color:var(--brand);padding:4px 0;cursor:pointer}
+.merk{background:#fef9c3;border-radius:10px;padding:10px 12px;margin-top:8px;border-left:5px solid #eab308}
+textarea{width:100%;min-height:90px;font-size:15px;border:2px solid var(--line);border-radius:10px;padding:8px;font-family:inherit}
+.small{font-size:13.5px;color:var(--muted)}
+.legend{display:inline-flex;gap:12px;font-size:14px;align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;color:#fff;text-align:center;line-height:16px;font-weight:700;font-size:13px;vertical-align:middle}
+#ov .row{display:flex;justify-content:space-between;gap:16px;white-space:nowrap}
+#ov .row .k{color:var(--muted)}
+#ov .row .v{font-weight:700;font-variant-numeric:tabular-nums}
+#ov .box b.h{display:block;color:var(--brand);font-size:13px;margin-bottom:2px}
+#ov:empty{display:none}
+@media (orientation:portrait),(max-width:900px){
+  body.model #stage{height:66vh}
+  #ov{max-width:52%}
+  #ov .box{font-size:13px;padding:7px 9px}
+}
+.btn:disabled{opacity:.45}
+input[type=range]:disabled{opacity:.4}
+.myst input{font-size:17px;width:120px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;margin-right:6px}
+.card.model{border-left:5px solid var(--el)}
+.card.myst{border-left:5px solid var(--ok)}
+.tips{margin:4px 0 8px;padding-left:20px;color:var(--muted);font-size:14.5px}
+.axis{margin-top:8px}
+.prompt{font-size:14px;color:var(--muted);margin:2px 0 0}
+.cl{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.leg{font-size:13px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.ov-tbl td,.ov-tbl th{font-size:13.5px;text-align:left}
+</style>
+</head>
+<body>
+<!-- ===== Impressum & Datenschutz (GitHub Pages) ===== -->
+<style>
+.legal-links{text-align:center;font-size:13.5px;color:var(--muted);padding:14px 10px 18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.legal-links button{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;text-decoration:underline;padding:8px 6px;min-height:40px}
+#legal{position:fixed;inset:0;z-index:100;display:none;background:rgba(15,23,42,.55);padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));align-items:center;justify-content:center}
+#legal.open{display:flex}
+#legal .lg-box{background:var(--card);border-radius:16px;max-width:720px;width:100%;max-height:100%;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow:hidden}
+#legal .lg-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--brand);color:#fff}
+#legal .lg-head .seg{flex:1}
+#legal .lg-head .seg .btn{color:var(--ink)}
+#legal .lg-x{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;font-size:20px;min-width:44px;min-height:44px;font-weight:700}
+#legal .lg-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px 20px;font-size:15px;line-height:1.5}
+#legal .lg-body h2{font-size:20px;margin:2px 0 10px}
+#legal .lg-body h3{font-size:16px;margin:16px 0 6px}
+#legal .lg-body p{margin:0 0 8px}
+#legal .lg-body ul{margin:0 0 8px;padding-left:22px}
+#legal .lg-body a{color:var(--accent);word-break:break-word}
+#legal .ph{background:#fef2f2;color:#991b1b;border:1px dashed #f87171;border-radius:6px;padding:0 5px;font-weight:600}
+</style>
+<div id="legal" role="dialog" aria-modal="true" aria-label="Impressum und Datenschutz">
+  <div class="lg-box">
+    <div class="lg-head">
+      <div class="seg"><button class="btn" data-lg="imp">Impressum</button><button class="btn" data-lg="ds">Datenschutz</button></div>
+      <button class="lg-x" data-lg="close" aria-label="Schließen">✕</button>
+    </div>
+    <div class="lg-body" id="lgBody"></div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+/* ---- Angaben zur verantwortlichen Person: hier eintragen ---- */
+const ANBIETER={
+  name:"[Vorname Nachname]",
+  strasse:"[Straße Hausnummer]",
+  ort:"[PLZ Ort]",
+  email:"[E-Mail-Adresse]"
+};
+const STAND="Dezember 2026";
+const v=k=>{const s=ANBIETER[k];return /^\[.*\]$/.test(s)?`<span class="ph">${s}</span>`:s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));};
+const adr=()=>`${v("name")}<br>${v("strasse")}<br>${v("ort")}<br>E-Mail: ${v("email")}`;
+const GH="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement";
+const T={
+imp:()=>`<h2>Impressum</h2>
+<h3>Angaben gemäß § 5 DDG</h3>
+<p>${adr()}</p>
+<h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
+<p>${v("name")}, Anschrift wie oben</p>
+<h3>Zweck dieser Seite</h3>
+<p>Diese Seite ist ein nicht-kommerzielles Lernangebot für den Physikunterricht. Die Simulationen zeigen vereinfachte Modelle; die Messwerte sind Modellwerte und ersetzen kein reales Experiment.</p>
+<h3>Haftung für Links</h3>
+<p>Diese Seite enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden entsprechende Links umgehend entfernt.</p>
+<h3>Urheberrecht</h3>
+<p>Texte, Grafiken und Programmcode dieser Seite wurden für den Unterricht erstellt. Eine Nutzung im eigenen Unterricht ist gern gesehen; für eine Veröffentlichung an anderer Stelle bitte vorher anfragen.</p>`,
+ds:()=>`<h2>Datenschutzerklärung</h2>
+<h3>1. Verantwortlicher</h3>
+<p>${adr()}</p>
+<h3>2. Das Wichtigste in Kürze</h3>
+<ul>
+<li>Es gibt keine Anmeldung, kein Benutzerkonto und kein Kontaktformular.</li>
+<li>Es werden <b>keine Cookies</b> gesetzt und <b>kein Tracking</b> oder Analysedienst verwendet.</li>
+<li>Es werden <b>keine externen Inhalte</b> nachgeladen (keine Web-Schriften, keine Skripte oder Bilder von fremden Servern). Die Seite besteht aus einer einzigen Datei.</li>
+<li>Deine Eingaben (Messtabellen, Antworten, Notizen) bleiben <b>nur auf deinem Gerät</b> und werden nicht übertragen.</li>
+</ul>
+<h3>3. Hosting durch GitHub Pages</h3>
+<p>Diese Seite wird über GitHub Pages bereitgestellt. Anbieter ist die GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Daten, insbesondere die <b>IP-Adresse</b>, Datum und Uhrzeit des Abrufs, die aufgerufene Datei sowie Angaben zu Browser und Betriebssystem. GitHub speichert diese Daten nach eigenen Angaben in Server-Logdateien, um die Sicherheit und Stabilität des Dienstes zu gewährleisten. Ich selbst habe keinen Zugriff auf diese Logdaten.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse besteht in der sicheren und zuverlässigen Bereitstellung des Lernangebots.</p>
+<p>Dabei können Daten in die USA übermittelt werden. GitHub ist nach dem EU-U.S. Data Privacy Framework zertifiziert; auf dieser Grundlage hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO). Weitere Informationen: <a href="${GH}" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<h3>4. Speicherung auf deinem Gerät (localStorage)</h3>
+<p>Damit deine Messwerte, Antworten und Notizen beim nächsten Öffnen noch da sind, speichert die Seite sie im lokalen Speicher deines Browsers (localStorage). Diese Daten verlassen dein Gerät nicht und werden weder an mich noch an GitHub gesendet. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+<p>Du kannst die Daten jederzeit löschen: über die Lösch- bzw. Neustart-Funktion in dieser Seite oder indem du in den Einstellungen deines Browsers die Website-Daten löschst (auf dem iPad: Einstellungen › Apps › Safari › Erweitert › Website-Daten).</p>
+<h3>5. Externe Links</h3>
+<p>Wenn du einen Link zu einer anderen Website antippst (z. B. LEIFIphysik oder GitHub), gelten dort die Datenschutzbestimmungen des jeweiligen Anbieters.</p>
+<h3>6. Deine Rechte</h3>
+<p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Widerspruch gegen die Verarbeitung (Art. 21). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde deines Bundeslandes.</p>
+<p>Da ich selbst keine personenbezogenen Daten über dich speichere, wende dich für Daten aus den Server-Logs bitte direkt an GitHub.</p>
+<p class="small">Stand: ${STAND}</p>`
+};
+const box=document.getElementById("legal"),body=document.getElementById("lgBody");
+function show(which){
+  body.innerHTML=T[which]();body.scrollTop=0;
+  box.querySelectorAll(".seg .btn").forEach(b=>b.classList.toggle("on",b.dataset.lg===which));
+  box.classList.add("open");
+}
+function hide(){box.classList.remove("open");}
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("[data-lg]");if(!t)return;
+  const w=t.dataset.lg;
+  if(w==="close")hide();else if(T[w])show(w);
+});
+box.addEventListener("click",ev=>{if(ev.target===box)hide();});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")hide();});
+window.LEGAL_LINKS=`<div class="legal-links"><button data-lg="imp">Impressum</button> · <button data-lg="ds">Datenschutz</button></div>`;
+})();
+</script>
+<!-- ===== Ende Impressum & Datenschutz ===== -->
+<style>
+#pal{position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 16px);z-index:3}
+#pal button{border:0;border-radius:10px;padding:4px 8px;min-height:44px;min-width:52px;font-size:12.5px;font-weight:600;line-height:1.15;background:rgba(255,255,255,.93);box-shadow:0 1px 3px rgba(0,0,0,.18);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#pal button .ic{font-size:17px;line-height:1.1}
+#pal button.on{background:var(--brand);color:#fff}
+#pal button.del.on{background:#b91c1c}
+#ov{top:auto;bottom:58px;max-width:min(270px,44%)}
+#ov .box{font-size:12.5px;padding:7px 10px}
+#ov .row{gap:10px}
+#toast{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);max-width:min(560px,92%);background:rgba(15,42,74,.94);color:#fff;border-radius:12px;padding:9px 14px;font-size:14.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;z-index:4}
+#toast.show{opacity:1}
+#toast.warn{background:rgba(185,28,28,.95)}
+#viewbar{flex-wrap:wrap;right:10px}
+#viewbar button.on{background:var(--brand);color:#fff}
+#ov .hint{font-size:12.5px;color:#b45309;white-space:normal;margin:-2px 0 6px;font-weight:600}
+#ov .lcd{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:700}
+th .fill{display:flex;gap:3px;justify-content:center;margin-top:4px}
+th .fill button{border:0;border-radius:7px;background:#dbeafe;color:#1e3a8a;font-size:12px;font-weight:700;padding:5px 6px;min-height:32px}
+td input.cell{width:100%;min-width:52px;border:0;font-size:15px;padding:6px 4px;background:#fffbeb;border-radius:4px;text-align:center}
+td.calc{background:#f1f5f9;font-weight:600}
+.law{font-size:16px;line-height:2.4}
+.law select{font-size:16px;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+.law .lhs{font-weight:700}
+.kbd{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:#f8fafc;font-weight:600;font-size:14px}
+.card.law-c{border-left:5px solid var(--accent)}
+.res-big{font-size:20px;font-weight:800;margin:6px 0}
+.parts-tbl td,.parts-tbl th{text-align:left;font-size:14px}
+@media (orientation:portrait),(max-width:900px){#pal button{min-width:46px;padding:3px 6px;font-size:11.5px}#ov{bottom:96px}}
+.card.model{border-left:5px solid var(--el)}
+</style>
+<header id="hdr">
+  <h1>🔌<span class="t"> Schaltungen-Labor</span></h1>
+  <nav id="tabs"></nav>
+  <button class="switch" id="modelToggle" aria-pressed="false">🔬 Modell</button>
+  <button class="switch on" id="lblToggle" aria-pressed="true">🏷 Namen</button>
+</header>
+<main>
+  <section id="stage">
+    <div id="pal"></div>
+    <div id="ov"></div>
+    <div id="toast"></div>
+    <div id="nogl">3D-Darstellung wird von diesem Browser nicht unterstützt (WebGL fehlt).</div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<script>/*@@THREE@@*/</script>
+<script>
+"use strict";
+/* ================= Hilfsfunktionen ================= */
+const fmt=(x,d=1)=>{const s=(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(".",",");return /^-0(,0*)?$/.test(s)?s.slice(1):s;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function parseNum(s){if(s==null)return null;const t=String(s).replace(/\s/g,"").replace(",",".");if(t==="")return null;const v=parseFloat(t);return isFinite(v)?v:null;}
+const LS={
+  get(k,d){try{const v=localStorage.getItem("schalt."+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem("schalt."+k,JSON.stringify(v));}catch(e){}},
+  clear(){try{Object.keys(localStorage).filter(k=>k.indexOf("schalt.")===0).forEach(k=>localStorage.removeItem(k));}catch(e){}}
+};
+
+/* ================= Modellkonstanten =================
+   Steckplatte: Raster aus GC × GR Steckpunkten (Abstand S). Ein Baustein verbindet immer zwei
+   benachbarte Steckpunkte (waagrecht "h:r:c" oder senkrecht "v:r:c").
+   Glühlampe: R(T) = R0 · (T/T0)^ALPHA (Wolfram, Kaltleiter); Wärmebilanz C·dT/dt = U²/R − K·(T⁴ − T0⁴).
+   Bei Nennspannung erreicht der Glühfaden THOT und es fließt der Nennstrom.                     */
+const S=0.5, GC=8, GR=6, BZ=0.45;          // Rasterabstand, Spalten, Zeilen, z-Mitte der Platte
+const BTOP=0.1, PH=0.14;                   // Oberkante Platte, Höhe eines Bausteins
+const T0=293, ALPHA=1.2, THOT=2700, TAU=0.03; // Raumtemperatur in K, Exponent, Glühtemperatur, Zeitkonstante in s
+const LT={A:{name:"Lampe A",lab:"6 V  0,1 A",Un:6,In:0.1},B:{name:"Lampe B",lab:"6 V  0,3 A",Un:6,In:0.3}};
+// 97 % der Leistung werden abgestrahlt (K), 3 % durch Wärmeleitung abgegeben (Kc); ergibt etwa I ~ U^0,55
+Object.values(LT).forEach(l=>{l.Rh=l.Un/l.In;l.R0=l.Rh/Math.pow(THOT/T0,ALPHA);l.Pn=l.Un*l.In;l.K=0.97*l.Pn/(Math.pow(THOT,4)-Math.pow(T0,4));l.Kc=0.03*l.Pn/(THOT-T0);l.C=TAU*(4*l.K*Math.pow(THOT,3)+l.Kc);});
+const PS={Umax:12,Ri:0.05,Imax:2};         // Netzgerät: 0…12 V, Innenwiderstand in Ω, Strombegrenzung in A
+const RSH={mA:1.0,A10:0.01}, GIN=1e-7, FUSE=0.25, FUSE_I2T=0.05, GLEAK=1e-9; // Sicherung: Auslösen bei ∫(I²−0,25²)dt > 0,05 A²s // Shunts in Ω, Voltmeter-Eingang 10 MΩ, Sicherung 250 mA
+const PT={W:{n:"Leitung",ic:"➖"},S:{n:"Schalter",ic:"⏻"},LA:{n:"Lampe A",ic:"💡",lamp:"A",pre:"L"},LB:{n:"Lampe B",ic:"💡",lamp:"B",pre:"L"},R47:{n:"Widerstand 47 Ω",ic:"▭",R:47,pre:"R"},R100:{n:"Widerstand 100 Ω",ic:"▭",R:100,pre:"R"}};
+// Drehschalter-Stellungen des Multimeters (im Uhrzeigersinn, je 36°)
+const DIAL=[{k:"off",l:"OFF",f:"OFF"},{k:"V",r:200,l:"200",f:"200V"},{k:"V",r:20,l:"20",f:"20V"},{k:"V",r:2,l:"2",f:"2V"},
+  {k:"A",r:10,l:"10A",f:"10A",jack:"10A"},{k:"A",r:0.2,l:"200m",f:"200mA",jack:"mA"},{k:"A",r:0.02,l:"20m",f:"20mA",jack:"mA"},
+  {k:"O",r:20000,l:"20k",f:"20kΩ",it:1e-5},{k:"O",r:2000,l:"2k",f:"2kΩ",it:1e-4},{k:"O",r:200,l:"200",f:"200Ω",it:1e-3}];
+const QN={V:"Spannung",A:"Stromstärke",O:"Widerstand"};
+
+const NG=GC*GR, JK=["ps+","ps-","m0:10A","m0:mA","m0:COM","m0:VO","m1:10A","m1:mA","m1:COM","m1:VO"], NN=NG+JK.length;
+const JI={};JK.forEach((k,i)=>JI[k]=NG+i);
+const nd=(r,c)=>r*GC+c;
+const endId=e=>e[0]==="n"?+e.slice(2):JI[e.slice(2)];
+function edgeNodes(e){const a=e.split(":"),r=+a[1],c=+a[2];return a[0]==="h"?[nd(r,c),nd(r,c+1)]:[nd(r,c),nd(r+1,c)];}
+function nodeXZ(id){const r=Math.floor(id/GC),c=id%GC;return[(c-(GC-1)/2)*S,BZ+(r-(GR-1)/2)*S];}
+const jackName={"10A":"10A","mA":"mA","COM":"COM","VO":"VΩ","+":"+","-":"−"};
+function endName(e){if(e[0]==="n")return"Steckpunkt";const k=e.slice(2);if(k==="ps+")return"Netzgerät +";if(k==="ps-")return"Netzgerät −";const[m,j]=k.split(":");return`Multimeter ${+m[1]+1}, Buchse ${jackName[j]}`;}
+
+/* ================= Schaltung (Zustand) ================= */
+let circ=null,topo=0;
+const rt={T:{},burn:{},fuseH:[0,0],V:new Float64Array(NN),psU:0,psI:0,cc:false,L:{},ohmLive:[false,false],shI:[0,0],over:false};
+function mkCirc(pre){
+  const d=pre();let id=1;
+  const c={parts:[],cables:(d.cables||[]).map(x=>({a:x[0],b:x[1]})),nextId:1,ps:{on:!!d.on,U:d.U!=null?d.U:6},mm:[{dial:d.d0||0,fuse:true},{dial:d.d1||0,fuse:true}]};
+  (d.parts||[]).forEach(a=>c.parts.push({id:id++,t:a[0],e:a[1],n:a[2]||0,on:a[0]==="S"?d.sw!==false:undefined,burnt:false}));
+  c.nextId=id;return c;
+}
+const W=e=>["W",e];
+const SIMPLE=[W("h:1:1"),["S","h:1:2"],W("h:1:3"),W("h:1:4"),W("v:1:5"),["LA","v:2:5",1],W("v:3:5"),W("h:4:4"),W("h:4:3"),W("h:4:2"),W("h:4:1")];
+const PSC=[["j:ps+","n:"+nd(1,1)],["j:ps-","n:"+nd(4,1)]];
+const SERIES=[W("h:1:1"),["S","h:1:2"],W("h:1:3"),W("h:1:4"),W("v:1:5"),["LA","v:2:5",1],W("v:3:5"),W("h:4:4"),["LA","h:4:3",2],W("h:4:2"),W("h:4:1")];
+const PARALLEL=[["S","h:1:1"],W("h:1:2"),W("h:1:3"),W("h:1:4"),W("v:1:3"),["LA","v:2:3",1],W("v:3:3"),W("v:1:5"),["LA","v:2:5",2],W("v:3:5"),W("h:4:1"),W("h:4:2"),W("h:4:3"),W("h:4:4")];
+const PRE={
+  start:()=>({parts:SIMPLE,cables:PSC,sw:false}),
+  simple:()=>({parts:SIMPLE,cables:PSC}),
+  v2:()=>({parts:SIMPLE.filter(p=>p[1]!=="h:4:2"),cables:PSC.concat([["j:m0:VO","n:"+nd(2,5)],["j:m0:COM","n:"+nd(3,5)],["j:m1:mA","n:"+nd(4,3)],["j:m1:COM","n:"+nd(4,2)]])}),
+  series:()=>({parts:SERIES,cables:PSC}),
+  parallel:()=>({parts:PARALLEL,cables:PSC}),
+  empty:()=>({parts:[],cables:[]})
+};
+function partAt(e){return circ.parts.find(p=>p.e===e);}
+function plugged(end){return circ.cables.some(c=>c.a===end||c.b===end);}
+function nextNum(pre){const used=circ.parts.filter(p=>PT[p.t].pre===pre).map(p=>p.n);let n=1;while(used.includes(n))n++;return n;}
+function changed(){topo++;saveCirc();}
+function saveCirc(){if(cur)LS.set("circ2."+cur.id,circ);}
+
+/* ================= Netzwerk-Löser (Knotenpotenzialverfahren) ================= */
+const UF=new Int32Array(NN);
+function ufInit(){for(let i=0;i<NN;i++)UF[i]=i;}
+function find(i){while(UF[i]!==i){UF[i]=UF[UF[i]];i=UF[i];}return i;}
+function unite(a,b){a=find(a);b=find(b);if(a!==b)UF[a]=b;}
+function gauss(A,b,n){
+  for(let k=0;k<n;k++){
+    let p=k,mx=Math.abs(A[k*n+k]);for(let i=k+1;i<n;i++){const v=Math.abs(A[i*n+k]);if(v>mx){mx=v;p=i;}}
+    if(mx<1e-300)continue;
+    if(p!==k){for(let j=0;j<n;j++){const t=A[k*n+j];A[k*n+j]=A[p*n+j];A[p*n+j]=t;}const t=b[k];b[k]=b[p];b[p]=t;}
+    const d=A[k*n+k];
+    for(let i=k+1;i<n;i++){const f=A[i*n+k]/d;if(f===0)continue;for(let j=k;j<n;j++)A[i*n+j]-=f*A[k*n+j];b[i]-=f*b[k];}
+  }
+  const x=new Float64Array(n);
+  for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s-=A[i*n+j]*x[j];const d=A[i*n+i];x[i]=Math.abs(d)<1e-300?0:s/d;}
+  return x;
+}
+const lampR=(l,T)=>l.R0*Math.pow(T/T0,ALPHA);
+let NET=null;
+function buildNet(){
+  ufInit();const c=circ;
+  c.parts.forEach(p=>{if(p.burnt)return;if(p.t==="W"||(p.t==="S"&&p.on)){const[a,b]=edgeNodes(p.e);unite(a,b);}});
+  c.cables.forEach(k=>unite(endId(k.a),endId(k.b)));
+  const idx=new Int32Array(NN).fill(-1);let n=0;const use=id=>{const r=find(id);if(idx[r]<0)idx[r]=n++;return idx[r];};
+  const res=[];
+  c.parts.forEach(p=>{const T=PT[p.t];if(p.burnt||!(T.lamp||T.R))return;const[a,b]=edgeNodes(p.e);res.push({p,i:use(a),j:use(b),l:T.lamp?LT[T.lamp]:null,R:T.R||0});
+    if(T.lamp&&rt.T[p.id]==null)rt.T[p.id]=T0;});
+  const pp=use(JI["ps+"]),pm=use(JI["ps-"]);
+  const mm=[0,1].map(m=>({VO:use(JI[`m${m}:VO`]),COM:use(JI[`m${m}:COM`]),mA:use(JI[`m${m}:mA`]),A10:use(JI[`m${m}:10A`])}));
+  // Verbindungsgruppen ohne Messgeräte (für "Ohmmeter unter Spannung")
+  const grp=new Int32Array(NN);for(let i=0;i<NN;i++)grp[i]=find(i);
+  const G2=Array.from(grp);const f2=i=>{while(G2[i]!==i)i=G2[i];return i;};
+  res.forEach(e=>{const[a,b]=edgeNodes(e.p.e);const x=f2(grp[a]),y=f2(grp[b]);if(x!==y)G2[x]=y;});
+  const live=[0,1].map(m=>{const s=f2(grp[JI["ps+"]]),t=f2(grp[JI["ps-"]]);return[`m${m}:VO`,`m${m}:COM`].some(k=>{const g=f2(grp[JI[k]]);return g===s||g===t;});});
+  NET={n,idx,res,pp,pm,mm,live};
+}
+function stampG(A,n,i,j,g){A[i*n+i]+=g;A[j*n+j]+=g;A[i*n+j]-=g;A[j*n+i]-=g;}
+function solveOnce(cc){
+  const N=NET,n=N.n,A=new Float64Array(n*n),b=new Float64Array(n),c=circ;
+  for(let i=0;i<n;i++)A[i*n+i]+=GLEAK;
+  N.res.forEach(e=>{const R=e.l?lampR(e.l,rt.T[e.p.id]):e.R;if(e.i!==e.j)stampG(A,n,e.i,e.j,1/R);});
+  if(c.ps.on&&N.pp!==N.pm){
+    if(!cc){stampG(A,n,N.pp,N.pm,1/PS.Ri);b[N.pp]+=c.ps.U/PS.Ri;b[N.pm]-=c.ps.U/PS.Ri;}
+    else{stampG(A,n,N.pp,N.pm,1e-6);b[N.pp]+=PS.Imax;b[N.pm]-=PS.Imax;}
+  }
+  N.mm.forEach((m,k)=>{const M=c.mm[k],D=DIAL[M.dial];
+    if(m.VO!==m.COM)stampG(A,n,m.VO,m.COM,GIN);
+    if(D.k==="O"){b[m.VO]+=D.it;b[m.COM]-=D.it;}
+    if(M.fuse&&m.mA!==m.COM)stampG(A,n,m.mA,m.COM,1/RSH.mA);
+    if(m.A10!==m.COM)stampG(A,n,m.A10,m.COM,1/RSH.A10);
+  });
+  return gauss(A,b,n);
+}
+function simulate(dt){
+  buildNet();const N=NET,c=circ,NS=6,h=dt/NS;let x=null;
+  rt.ohmLive=N.live.map(v=>v&&c.ps.on&&c.ps.U>0.05);
+  for(let s=0;s<NS;s++){
+    x=solveOnce(false);rt.cc=false;
+    if(c.ps.on){
+      if(N.pp===N.pm){x=solveOnce(true);rt.cc=c.ps.U>0;}
+      else{const I=(c.ps.U-(x[N.pp]-x[N.pm]))/PS.Ri;if(I>PS.Imax){x=solveOnce(true);rt.cc=true;}}
+    }
+    // Glühfäden: Wärmebilanz C·dT/dt = P − K(T⁴−T0⁴) − Kc(T−T0), implizit integriert
+    let topoChg=false;
+    N.res.forEach(e=>{if(!e.l)return;const l=e.l,id=e.p.id,T=rt.T[id],R=lampR(l,T),u=x[e.i]-x[e.j],P=u*u/R;
+      const f=P-l.K*(Math.pow(T,4)-Math.pow(T0,4))-l.Kc*(T-T0),df=-ALPHA*P/T-4*l.K*Math.pow(T,3)-l.Kc;
+      rt.T[id]=clamp(T+h*f/(l.C-h*df),T0,3600);
+      rt.burn[id]=P>2.4*l.Pn?(rt.burn[id]||0)+h:Math.max(0,(rt.burn[id]||0)-h);
+      if(rt.burn[id]>1.2){e.p.burnt=true;rt.T[id]=T0;rt.burn[id]=0;topoChg=true;
+        toast(`💥 Der Glühfaden von ${PT[e.p.t].pre}${e.p.n} ist durchgebrannt – die Spannung war viel zu groß für die Lampe (Nennspannung 6 V). Tippe die Lampe an, um sie zu ersetzen.`,true);}
+    });
+    // Sicherung im mA-Eingang
+    N.mm.forEach((m,k)=>{const M=c.mm[k];if(!M.fuse)return;const I=(x[m.mA]-x[m.COM])/RSH.mA;
+      if(Math.abs(I)>FUSE){rt.fuseH[k]+=(I*I-FUSE*FUSE)*h;if(rt.fuseH[k]>FUSE_I2T){M.fuse=false;rt.fuseH[k]=0;topoChg=true;
+        toast(`💥 Die Sicherung in Multimeter ${k+1} ist durchgebrannt! Durch die Buchse mA flossen mehr als 250 mA${rt.cc?" – das Multimeter war wie ein Kurzschluss eingebaut (Amperemeter parallel?)":""}. Wechsle die Sicherung im Bedienfeld.`,true);}}
+      else rt.fuseH[k]=Math.max(0,rt.fuseH[k]-h*0.01);});
+    if(topoChg){changed();buildNet();refreshControls();}
+  }
+  // Ergebnisse
+  for(let i=0;i<NN;i++){const r=find(i),k=N.idx[r];rt.V[i]=k>=0&&x?x[k]:0;}
+  rt.psU=c.ps.on&&x?x[N.pp]-x[N.pm]:0;
+  rt.psI=c.ps.on?(rt.cc?(N.pp===N.pm?PS.Imax:PS.Imax-rt.psU*1e-6):(c.ps.U-rt.psU)/PS.Ri):0;
+  rt.L={};rt.over=false;
+  N.res.forEach(e=>{const R=e.l?lampR(e.l,rt.T[e.p.id]):e.R,u=x?x[e.i]-x[e.j]:0;rt.L[e.p.id]={u,i:u/R,T:e.l?rt.T[e.p.id]:T0};if(e.l&&Math.abs(u)>1.25*e.l.Un)rt.over=true;});
+  N.mm.forEach((m,k)=>{rt.shI[k]=x?Math.max(Math.abs((x[m.A10]-x[m.COM])/RSH.A10),c.mm[k].fuse?Math.abs((x[m.mA]-x[m.COM])/RSH.mA):0):0;});
+  // abgekühlte Lampen ohne Strom
+  c.parts.forEach(p=>{if(PT[p.t].lamp&&!rt.L[p.id]&&rt.T[p.id]>T0)rt.T[p.id]=Math.max(T0,rt.T[p.id]-dt*8000);});
+}
+
+/* ================= Multimeter-Anzeige ================= */
+function reading(k){
+  const M=circ.mm[k],D=DIAL[M.dial],v=j=>rt.V[JI[`m${k}:${j}`]];
+  if(D.k==="off")return{q:null,txt:"",unit:"",val:null};
+  let x;
+  if(D.k==="V")x=v("VO")-v("COM");
+  else if(D.k==="A")x=D.jack==="mA"?(M.fuse?(v("mA")-v("COM"))/RSH.mA:0):(v("10A")-v("COM"))/RSH.A10;
+  else x=(v("VO")-v("COM"))/D.it;
+  let sc=1,unit="V",dec=1;
+  if(D.k==="V"){unit="V";dec=D.r===200?1:D.r===20?2:3;}
+  else if(D.k==="A"){if(D.r===10){unit="A";dec=2;}else{unit="mA";sc=1000;dec=D.r===0.2?1:2;}}
+  else{if(D.r===200){unit="Ω";dec=1;}else{unit="kΩ";sc=0.001;dec=D.r===2000?3:2;}}
+  if(Math.abs(x)>D.r*0.99975||!isFinite(x))return{q:D.k,txt:"OL",unit,val:null,ol:true};
+  const shown=Math.round(x*sc*Math.pow(10,dec))/Math.pow(10,dec);
+  return{q:D.k,txt:fmt(shown,dec),unit,val:shown/sc,neg:shown<0};
+}
+function meterHint(k){
+  const M=circ.mm[k],D=DIAL[M.dial],pre=`j:m${k}:`,pl=j=>plugged(pre+j);
+  const any=pl("VO")||pl("mA")||pl("10A")||pl("COM");
+  if(!M.fuse&&(D.jack==="mA"||pl("mA")))return"Sicherung durchgebrannt – im Bedienfeld wechseln";
+  if(D.k==="off")return any?"Ausgeschaltet – stelle am Drehschalter Größe und Messbereich ein":"";
+  if(!any)return"Keine Kabel eingesteckt";
+  if(D.k==="A"&&!pl(D.jack))return pl(D.jack==="mA"?"10A":"mA")?`Drehschalter passt nicht zur Buchse: rotes Kabel steckt in ${D.jack==="mA"?"10A":"mA"}`:`Für die Stromstärke gehört das rote Kabel in die Buchse ${D.jack}`;
+  if(D.k!=="A"&&(pl("mA")||pl("10A")))return`Rotes Kabel steckt in einer Strombuchse – für ${QN[D.k]} gehört es in VΩ`;
+  if(!pl("COM"))return"Das schwarze Kabel gehört in die Buchse COM";
+  if(D.k==="O"&&rt.ohmLive[k])return"Im Stromkreis liegt Spannung an – Widerstand nur bei ausgeschaltetem Netzgerät messen!";
+  const r=reading(k);
+  if(r.ol)return D.k==="O"?"OL: Widerstand zu groß für den Bereich (oder Stromkreis unterbrochen)":"OL = Überlauf: wähle einen größeren Messbereich";
+  if(D.k==="V"&&circ.ps.on&&rt.psU>0.5&&Math.abs(r.val)>0.5*rt.psU&&rt.psI<2e-4&&circ.parts.some(p=>PT[p.t].lamp))return"Es fließt kaum Strom. Steckt das Voltmeter in Reihe? (Über einem offenen Schalter ist die Anzeige richtig.)";
+  if(r.neg)return"Minuszeichen: Die Kabel sind vertauscht angeschlossen (Plus/Minus).";
+  return"";
+}
+
+/* ================= 3D-Szene ================= */
+const stage=$("#stage"),panel=$("#panel"),ov=$("#ov");
+const FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',MONO='ui-monospace,"SF Mono",Menlo,Consolas,monospace';
+let ok3d=false,renderer=null,scene=null,camera=null,dyn=null,ray3=null;
+const cam={yaw:0,pitch:0.62,zoom:1,base:10,target:null,aspect:0,view:"all",anim:null};
+const MAT={},DEV={ps:null,mm:[]},HIT=[];let DH=[];   // statische / dynamische Trefferobjekte
+let showLabels=LS.get("labels",true);const LBL=[];
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function std(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o||{}));}
+function mesh(g,m,sh){const o=new THREE.Mesh(g,m);if(sh!==false){o.castShadow=true;o.receiveShadow=true;}return o;}
+function box(w,h,d,m,x,y,z,p){const o=mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o;}
+function cyl(r,h,m,x,y,z,p,seg){const o=mesh(new THREE.CylinderGeometry(r,r,h,seg||24),m);o.position.set(x,y,z);p.add(o);return o;}
+function rr(c,a,b,w,h,r){c.beginPath();c.moveTo(a+r,b);c.arcTo(a+w,b,a+w,b+h,r);c.arcTo(a+w,b+h,a,b+h,r);c.arcTo(a,b+h,a,b,r);c.arcTo(a,b,a+w,b,r);c.closePath();}
+function txt(c,s,x,y,o){o=o||{};c.font=`${o.w||600} ${o.s||18}px ${o.f||FONT}`;c.fillStyle=o.c||"#0f172a";c.textAlign=o.a||"left";c.textBaseline=o.b||"alphabetic";c.fillText(s,x,y);}
+function canvasTex(w,h,draw){
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+  const o={c,x,t,key:null,upd(key,...a){if(key===o.key)return;o.key=key;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);draw(x,...a);t.needsUpdate=true;}};return o;
+}
+function plane(tex,w,h,x,y,z,p){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex.t,roughness:.6}));m.position.set(x,y,z);p.add(m);return m;}
+function label3(text,o){o=o||{};const s=o.s||30,c=document.createElement("canvas"),x=c.getContext("2d");x.font=`700 ${s}px ${FONT}`;
+  const w=Math.ceil(x.measureText(text).width)+20,h=s+16;c.width=w;c.height=h;
+  x.fillStyle=o.bg||"rgba(255,255,255,.9)";rr(x,0,0,w,h,10);x.fill();
+  x.font=`700 ${s}px ${FONT}`;x.fillStyle=o.c||"#0f2a4a";x.textBaseline="middle";x.fillText(text,10,h/2+1);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:o.dt!==false}));const k=(o.h||0.2)/h;sp.scale.set(w*k,h*k,1);
+  sp.renderOrder=5;if(o.pos)sp.position.set(...o.pos);o.p.add(sp);if(o.lbl!==false){LBL.push(sp);sp.visible=showLabels;}return sp;
+}
+let glowT=null;
+function glowTex(){if(glowT)return glowT;const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");const g=x.createRadialGradient(64,64,2,64,64,64);
+  g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.25,"rgba(255,255,255,.55)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,128,128);glowT=new THREE.CanvasTexture(c);return glowT;}
+function hit(o,act){o.userData.act=act;HIT.push(o);return o;}
+function dhit(o,act){o.userData.act=act;DH.push(o);return o;}
+const HOT=[[700,[150,150,150]],[900,[120,40,30]],[1100,[200,40,15]],[1450,[240,110,30]],[2000,[255,190,80]],[2700,[255,245,215]]];
+function lerpStops(stops,v){if(v<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++){if(v<=stops[i][0]){const a=stops[i-1],b=stops[i],f=(v-a[0])/(b[0]-a[0]);return a[1].map((q,k)=>Math.round(q+(b[1][k]-q)*f));}}return stops[stops.length-1][1];}
+
+function initThree(){
+  if(typeof THREE==="undefined")return false;
+  try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){return false;}
+  if(!renderer||!renderer.getContext())return false;
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const el=renderer.domElement;Object.assign(el.style,{position:"absolute",left:"0",top:"0"});stage.insertBefore(el,stage.firstChild);
+  scene=new THREE.Scene();scene.background=new THREE.Color(0xf4f7fb);
+  camera=new THREE.PerspectiveCamera(35,1,0.1,200);cam.target=V3(0,0.4,0);ray3=new THREE.Raycaster();
+  scene.add(new THREE.HemisphereLight(0xffffff,0xa7b0bd,0.62));
+  const sun=new THREE.DirectionalLight(0xffffff,0.62);sun.position.set(-3,9,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:25});scene.add(sun);
+  const fill=new THREE.DirectionalLight(0xffffff,0.28);fill.position.set(4,3,7);scene.add(fill);
+  Object.assign(MAT,{
+    desk:std(0xc8ab7f,{roughness:.85}),board:std(0x334155,{roughness:.7}),hole:std(0x0f172a,{roughness:.9}),
+    block:std(0xf1f5f9,{roughness:.45}),blockSide:std(0xcbd5e1,{roughness:.5}),metal:std(0xd4d4d8,{metalness:.7,roughness:.3}),
+    brass:std(0xd6b25e,{metalness:.7,roughness:.35}),dark:std(0x1f2937,{roughness:.6}),grey:std(0x9ca3af,{roughness:.6}),
+    psBody:std(0xe5e7eb,{roughness:.55}),mmBody:std(0xfacc15,{roughness:.6}),mmFace:std(0x374151,{roughness:.6}),
+    red:std(0xdc2626,{roughness:.45}),blue:std(0x2563eb,{roughness:.45}),black:std(0x111827,{roughness:.45}),
+    yellow:std(0xeab308,{roughness:.5}),knob:std(0x1f2937,{roughness:.35,metalness:.2}),white:std(0xf8fafc),
+    ghostOk:new THREE.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:.45,depthWrite:false}),
+    ghostNo:new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:.45,depthWrite:false}),
+    sel:new THREE.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.75,depthWrite:false})
+  });
+  Object.values(MAT).forEach(m=>m.userData.keep=true);
+  buildStatic();
+  dyn=new THREE.Group();scene.add(dyn);
+  bindPointer3();
+  return true;
+}
+/* ---------- statische Geräte ---------- */
+const BW=(GC-1)*S+0.7,BD=(GR-1)*S+0.7;
+const PSX=-1.6,PSZ=-1.75,MMX=[0.55,1.75],MMZ=-1.7,MMTILT=-0.42;
+function buildStatic(){
+  box(9,0.3,7,MAT.desk,0.2,-0.15,0,scene).castShadow=false;
+  // Steckplatte
+  const bp=box(BW,BTOP,BD,MAT.board,0,BTOP/2,BZ,scene);hit(bp,"board");
+  const hg=new THREE.CylinderGeometry(0.045,0.045,0.012,14);
+  for(let i=0;i<NG;i++){const[x,z]=nodeXZ(i);const h=new THREE.Mesh(hg,MAT.hole);h.position.set(x,BTOP+0.004,z);scene.add(h);}
+  label3("Steckplatte",{p:scene,pos:[-BW/2+0.55,0.18,BZ+BD/2+0.12],h:0.17});
+  // Netzgerät
+  const ps=new THREE.Group();ps.position.set(PSX,0,PSZ);scene.add(ps);DEV.ps={g:ps};
+  box(1.7,0.85,0.9,MAT.psBody,0,0.425,0,ps);
+  const face=canvasTex(680,340,x=>{
+    x.fillStyle="#dfe3e8";x.fillRect(0,0,680,340);x.fillStyle="#0f2a4a";x.fillRect(0,0,680,38);
+    txt(x,"NETZGERÄT   0 … 12 V ⎓   max. 2 A",340,27,{s:21,a:"center",c:"#fff",w:800});
+    txt(x,"Spannung einstellen",500,62,{s:18,a:"center",c:"#334155",w:700});
+    x.strokeStyle="#64748b";x.lineWidth=3;x.beginPath();x.arc(500,120,82,0.75*Math.PI,2.25*Math.PI);x.stroke();
+    txt(x,"0",432,196,{s:16,a:"center",c:"#475569",w:700});txt(x,"12",570,196,{s:16,a:"center",c:"#475569",w:700});
+    txt(x,"NETZ",72,318,{s:18,a:"center",c:"#334155",w:800});txt(x,"ein / aus",72,336,{s:13,a:"center",c:"#475569"});
+    txt(x,"ÜBERLAST",340,214,{s:15,a:"center",c:"#b91c1c",w:800});
+    txt(x,"+",420,222,{s:30,a:"center",c:"#dc2626",w:900});txt(x,"−",540,222,{s:30,a:"center",c:"#2563eb",w:900});
+  });
+  face.upd("s");plane(face,1.7,0.85,0,0.425,0.452,ps);
+  const disp=canvasTex(320,110,(x,txtv,on,cc)=>{x.fillStyle=on?"#0b1220":"#1e293b";rr(x,0,0,320,110,10);x.fill();
+    if(on){x.font=`800 64px ${MONO}`;x.fillStyle=cc?"#f87171":"#4ade80";x.textAlign="right";x.textBaseline="middle";x.fillText(txtv,250,58);txt(x,"V",262,78,{s:30,c:cc?"#f87171":"#4ade80",w:800});}});
+  plane(disp,0.66,0.23,-0.33,0.6,0.455,ps);DEV.ps.disp=disp;
+  const kn=new THREE.Group();kn.position.set(0.4,0.55,0.47);ps.add(kn);
+  const kb=cyl(0.13,0.09,MAT.knob,0,0,0,kn,32);kb.rotation.x=Math.PI/2;hit(kb,"knob");
+  const mk=box(0.025,0.1,0.02,MAT.white,0,0.07,0.05,kn);hit(mk,"knob");
+  const kr=cyl(0.17,0.012,MAT.grey,0,0,-0.03,kn,32);kr.rotation.x=Math.PI/2;hit(kr,"knob");
+  DEV.ps.knob=kn;
+  const pw=box(0.2,0.14,0.05,MAT.dark,-0.67,0.21,0.47,ps);hit(pw,"pwr");DEV.ps.pwr=pw;
+  const led=new THREE.Mesh(new THREE.SphereGeometry(0.03,16,12),new THREE.MeshStandardMaterial({color:0x14532d,emissive:0x000000}));led.position.set(-0.67,0.36,0.46);ps.add(led);DEV.ps.led=led;
+  const ccl=new THREE.Mesh(new THREE.SphereGeometry(0.03,16,12),new THREE.MeshStandardMaterial({color:0x7f1d1d,emissive:0x000000}));ccl.position.set(0,0.4,0.46);ps.add(ccl);DEV.ps.ccl=ccl;
+  DEV.jack={};
+  mkJack(ps,"ps+",0.2,0.2,0.45,MAT.red);mkJack(ps,"ps-",0.5,0.2,0.45,MAT.blue);
+  label3("Netzgerät",{p:ps,pos:[0,1.02,0],h:0.19});
+  // Multimeter
+  [0,1].forEach(k=>{
+    const g=new THREE.Group();g.position.set(MMX[k],0,MMZ);scene.add(g);
+    const body=new THREE.Group();body.rotation.x=MMTILT;g.add(body);
+    box(1.0,1.6,0.26,MAT.mmBody,0,0.8,0,body);box(0.6,0.05,0.5,MAT.dark,0,0.025,-0.18,g);
+    const f=canvasTex(460,736,x=>drawMMFace(x,k));f.upd("s");plane(f,0.92,1.472,0,0.8,0.131,body);
+    const d=canvasTex(400,140,(x,r,fuse)=>drawLCD(x,r,fuse));plane(d,0.78,0.27,0,1.3,0.133,body);
+    const dial=new THREE.Group();dial.position.set(0,0.78,0.135);body.add(dial);
+    const db=cyl(0.2,0.07,MAT.knob,0,0,0.035,dial,40);db.rotation.x=Math.PI/2;hit(db,"dial:"+k);
+    const pt=box(0.05,0.36,0.03,MAT.white,0,0,0.075,dial);hit(pt,"dial:"+k);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.07,3),MAT.white);tip.position.set(0,0.2,0.075);dial.add(tip);
+    DEV.mm[k]={g,body,disp:d,dial};
+    [["10A",-0.33],["mA",-0.11],["COM",0.11],["VO",0.33]].forEach(([j,x])=>mkJack(body,`m${k}:${j}`,x,0.2,0.13,j==="COM"?MAT.black:MAT.red));
+    label3(`Multimeter ${k+1}`,{p:g,pos:[0,1.85,-0.4],h:0.19});
+  });
+}
+function mkJack(p,key,x,y,z,mat){
+  const g=new THREE.Group();g.position.set(x,y,z);p.add(g);
+  const r=cyl(0.055,0.05,mat,0,0,0.01,g,20);r.rotation.x=Math.PI/2;hit(r,"jack:"+key);
+  const hole=cyl(0.025,0.052,MAT.dark,0,0,0.012,g,14);hole.rotation.x=Math.PI/2;hit(hole,"jack:"+key);
+  const big=new THREE.Mesh(new THREE.CircleGeometry(0.11,16),new THREE.MeshBasicMaterial({visible:false}));big.position.z=0.04;g.add(big);hit(big,"jack:"+key);
+  DEV.jack[key]=g;
+}
+function jackPose(key){const g=DEV.jack[key];g.updateWorldMatrix(true,false);const p=V3(0,0,0.04).applyMatrix4(g.matrixWorld);const n=V3(0,0,1).transformDirection(g.matrixWorld);return{p,n};}
+function drawMMFace(x,k){
+  x.fillStyle="#374151";rr(x,0,0,460,736,26);x.fill();
+  txt(x,`MULTIMETER ${k+1}`,230,36,{s:24,a:"center",c:"#fde68a",w:800});
+  x.fillStyle="#9ca3af";rr(x,26,52,408,150,12);x.fill();
+  const cx=230,cy=378,R=150;
+  // Sektoren
+  const sec=[[1,3,"#16a34a","V⎓"],[4,6,"#dc2626",""],[7,9,"#2563eb","Ω"]];
+  sec.forEach(([a,b,col,l])=>{x.strokeStyle=col;x.lineWidth=12;x.beginPath();x.arc(cx,cy,R-28,(a*36-16-90)*Math.PI/180,(b*36+16-90)*Math.PI/180);x.stroke();
+    const m=((a+b)/2*36)*Math.PI/180;txt(x,l,cx+Math.sin(m)*(R+58),cy-Math.cos(m)*(R+58)+12,{s:34,a:"center",c:col,w:900});});
+  DIAL.forEach((d,i)=>{const a=i*36*Math.PI/180;x.strokeStyle="#e5e7eb";x.lineWidth=3;x.beginPath();x.moveTo(cx+Math.sin(a)*(R-46),cy-Math.cos(a)*(R-46));x.lineTo(cx+Math.sin(a)*(R-14),cy-Math.cos(a)*(R-14));x.stroke();
+    const rr2=R+12+(d.f.length>3?8:0);txt(x,d.f,cx+Math.sin(a)*rr2,cy-Math.cos(a)*rr2+8,{s:d.f.length>4?19:d.f.length>3?21:24,a:"center",c:"#fff",w:800});});
+  const jx=[230-165,230-55,230+55,230+165],jl=["10A","mA","COM","VΩ"];
+  jl.forEach((l,i)=>txt(x,l,jx[i],598,{s:25,a:"center",c:i===2?"#e5e7eb":"#fca5a5",w:900}));
+  txt(x,"max 10 A",jx[0],628,{s:15,a:"center",c:"#fca5a5",w:700});txt(x,"max 200 mA",jx[1],628,{s:15,a:"center",c:"#fca5a5",w:700});
+  txt(x,"⚡ Sicherung 250 mA",jx[1],726,{s:15,a:"center",c:"#fcd34d",w:700});
+}
+function drawLCD(x,r,fuse){
+  x.fillStyle="#c5d3b0";rr(x,0,0,400,140,12);x.fill();
+  if(!r||r.q==null){return;}
+  x.fillStyle="#1f2a1a";x.font=`800 78px ${MONO}`;x.textAlign="right";x.textBaseline="middle";x.fillText(r.txt,300,74);
+  txt(x,r.unit,312,92,{s:36,c:"#1f2a1a",w:800});txt(x,"DC",18,34,{s:20,c:"#1f2a1a",w:800});
+  if(r.q==="O")txt(x,"",18,34,{});
+  if(!fuse)txt(x,"FUSE",18,124,{s:18,c:"#7f1d1d",w:800});
+}
+/* ---------- dynamische Teile: Bausteine, Kabel ---------- */
+const TT={};   // Symbol-Texturen je Bausteintyp
+function symTex(t){if(TT[t])return TT[t];const c=document.createElement("canvas");c.width=256;c.height=128;const x=c.getContext("2d");
+  x.fillStyle="#f8fafc";x.fillRect(0,0,256,128);x.strokeStyle="#0f172a";x.lineWidth=7;x.lineCap="round";
+  const line=(a,b,c2,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke();};
+  if(t==="W")line(10,64,246,64);
+  else if(t==="S"){line(10,64,90,64);line(166,64,246,64);x.fillStyle="#0f172a";x.beginPath();x.arc(90,64,7,0,7);x.fill();x.beginPath();x.arc(166,64,7,0,7);x.fill();}
+  else if(PT[t].lamp){line(10,64,84,64);line(172,64,246,64);x.beginPath();x.arc(128,64,44,0,7);x.stroke();line(97,33,159,95);line(159,33,97,95);
+    x.font=`700 15px ${FONT}`;x.fillStyle="#334155";x.textAlign="center";x.fillText(LT[PT[t].lamp].lab,128,122);}
+  else{line(10,64,78,64);line(178,64,246,64);x.strokeRect(78,40,100,48);x.font=`800 26px ${FONT}`;x.fillStyle="#0f172a";x.textAlign="center";x.textBaseline="middle";x.fillText(PT[t].R+" Ω",128,66);}
+  x.fillStyle="#94a3b8";x.beginPath();x.arc(10,64,9,0,7);x.arc(246,64,9,0,7);x.fill();
+  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;tx.userData={keep:true};TT[t]=tx;return tx;}
+const TOPMAT={};
+function topMat(t){if(!TOPMAT[t]){TOPMAT[t]=new THREE.MeshStandardMaterial({map:symTex(t),roughness:.5});TOPMAT[t].userData.keep=true;}return TOPMAT[t];}
+let G=null;  // gemeinsame Geometrien
+function geoms(){if(G)return G;G={blk:new THREE.BoxGeometry(S-0.04,PH,0.22),cap:new THREE.CylinderGeometry(0.05,0.05,0.025,16),
+  sock:new THREE.CylinderGeometry(0.06,0.06,0.09,18),bulb:new THREE.SphereGeometry(0.085,24,18),fil:new THREE.TorusGeometry(0.03,0.007,6,16,Math.PI),
+  plug:new THREE.CylinderGeometry(0.04,0.034,0.13,16),plugTip:new THREE.CylinderGeometry(0.018,0.018,0.06,10),res:new THREE.CylinderGeometry(0.045,0.045,0.2,16),
+  lever:new THREE.BoxGeometry(S*0.58,0.025,0.05)};Object.values(G).forEach(g=>g.userData.keep=true);return G;}
+const LIVE={lamps:[],switches:[]};
+let pend=null,pendMark=null,ghost=null;
+function edgePose(e){const[a,b]=edgeNodes(e),[x1,z1]=nodeXZ(a),[x2,z2]=nodeXZ(b);return{x:(x1+x2)/2,z:(z1+z2)/2,rot:e[0]==="v"?Math.PI/2:0};}
+function nodeTopY(id){if(id>=NG)return 0;return circ.parts.some(p=>edgeNodes(p.e).includes(id))?BTOP+PH+0.012:BTOP+0.006;}
+function disposeDyn(){
+  dyn.traverse(o=>{if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.keep))o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
+    ms.forEach(m=>{if(m.userData&&m.userData.keep)return;if(m.map&&m.map!==glowT&&!(m.map.userData&&m.map.userData.keep))m.map.dispose();m.dispose();});});
+  scene.remove(dyn);dyn=new THREE.Group();scene.add(dyn);DH=[];LIVE.lamps=[];LIVE.switches=[];
+  for(let i=LBL.length-1;i>=0;i--)if(!LBL[i].parent||LBL[i].userData.dyn)LBL.splice(i,1);
+}
+let builtTopo=-1;
+function build3(){
+  if(!ok3d)return;disposeDyn();const g=geoms();builtTopo=topo;
+  const used=new Set();
+  circ.parts.forEach(p=>{
+    const P=edgePose(p.e),grp=new THREE.Group();grp.position.set(P.x,BTOP,P.z);grp.rotation.y=P.rot;dyn.add(grp);
+    const side=MAT.blockSide,mats=[side,side,topMat(p.t),side,side,side];
+    const b=mesh(g.blk,mats);b.position.y=PH/2;grp.add(b);dhit(b,"part:"+p.id);
+    edgeNodes(p.e).forEach(n=>used.add(n));
+    const T=PT[p.t];
+    if(T.lamp){
+      const so=mesh(g.sock,MAT.metal);so.position.set(0,PH+0.045,-0.02);grp.add(so);dhit(so,"part:"+p.id);
+      const gm=new THREE.MeshStandardMaterial({color:p.burnt?0x9ca3af:0xf8fafc,transparent:true,opacity:p.burnt?0.55:0.35,roughness:.05,emissive:0x000000,depthWrite:false});
+      const bu=new THREE.Mesh(g.bulb,gm);bu.position.set(0,PH+0.16,-0.02);grp.add(bu);dhit(bu,"part:"+p.id);
+      const fm=new THREE.MeshStandardMaterial({color:0x52525b,emissive:0x000000});
+      const fi=new THREE.Mesh(g.fil,fm);fi.position.set(0,PH+0.15,-0.02);fi.rotation.y=-P.rot;fi.visible=!p.burnt;grp.add(fi);
+      const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffd27a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+      gl.position.set(0,PH+0.16,-0.02);gl.scale.set(0.01,0.01,1);grp.add(gl);
+      LIVE.lamps.push({p,gm,fm,gl});
+      const l=label3((p.burnt?"✗ ":"")+"L"+p.n,{p:grp,pos:[0,PH+0.42,0],h:0.15,c:p.burnt?"#b91c1c":"#0f2a4a"});l.userData.dyn=true;
+    }else if(T.R){
+      const rs=mesh(g.res,MAT.yellow);rs.rotation.z=Math.PI/2;rs.position.set(0,PH+0.06,-0.04);grp.add(rs);dhit(rs,"part:"+p.id);
+      const l=label3("R"+p.n,{p:grp,pos:[0,PH+0.3,0],h:0.15});l.userData.dyn=true;
+    }else if(p.t==="S"){
+      const lv=new THREE.Group();lv.position.set(-S*0.28,PH+0.02,0);grp.add(lv);
+      const bar=mesh(g.lever,MAT.metal);bar.position.x=S*0.29;lv.add(bar);dhit(bar,"part:"+p.id);
+      const kn=mesh(new THREE.BoxGeometry(0.06,0.06,0.07),MAT.red);kn.position.set(S*0.5,0.03,0);lv.add(kn);dhit(kn,"part:"+p.id);
+      LIVE.switches.push({p,lv});
+    }
+  });
+  used.forEach(n=>{const[x,z]=nodeXZ(n);const c=mesh(g.cap,MAT.brass,false);c.position.set(x,BTOP+PH+0.006,z);dyn.add(c);});
+  // Kabel
+  const stack={},curves=[];
+  circ.cables.forEach((k,ci)=>{
+    const ends=[k.a,k.b].map(e=>{
+      if(e[0]==="j"){const{p,n}=jackPose(e.slice(2));return{p,n,jack:true};}
+      const id=+e.slice(2),[x,z]=nodeXZ(id),s=stack[id]=(stack[id]||0)+1;return{p:V3(x,nodeTopY(id)+(s-1)*0.13,z),n:V3(0,1,0),jack:false};});
+    const col=[k.a,k.b].some(e=>/COM$/.test(e))?MAT.black:[k.a,k.b].some(e=>/ps-$/.test(e))?MAT.blue:MAT.red;
+    const pts=[];const e0=ends[0],e1=ends[1];
+    const q0=e0.p.clone().addScaledVector(e0.n,0.13),q1=e1.p.clone().addScaledVector(e1.n,0.13);
+    const a0=q0.clone().addScaledVector(e0.n,0.16),a1=q1.clone().addScaledVector(e1.n,0.2);
+    const mid=a0.clone().add(a1).multiplyScalar(0.5);const dist=q0.distanceTo(q1);mid.y=(a0.y+a1.y)/2+0.04+dist*0.07;
+    pts.push(q0,a0,mid,a1,q1);
+    const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal");curves.push(curve.getPoints(40));
+    const tube=mesh(new THREE.TubeGeometry(curve,48,0.024,8,false),col);dyn.add(tube);dhit(tube,"cable:"+ci);
+    ends.forEach(E=>{const pl=mesh(g.plug,col);pl.position.copy(E.p).addScaledVector(E.n,0.065);pl.quaternion.setFromUnitVectors(V3(0,1,0),E.n);dyn.add(pl);dhit(pl,"cable:"+ci);});
+  });
+  ghost=mesh(g.blk,MAT.ghostOk,false);ghost.visible=false;dyn.add(ghost);
+  pendMark=new THREE.Mesh(new THREE.TorusGeometry(0.09,0.018,8,28),MAT.sel);pendMark.visible=false;dyn.add(pendMark);
+  updPendMark();buildFlowPaths(curves);
+}
+function updPendMark(){if(!pendMark)return;if(!pend){pendMark.visible=false;return;}
+  pendMark.visible=true;
+  if(pend[0]==="j"){const{p,n}=jackPose(pend.slice(2));pendMark.position.copy(p).addScaledVector(n,0.02);pendMark.quaternion.setFromUnitVectors(V3(0,0,1),n);}
+  else{const id=+pend.slice(2),[x,z]=nodeXZ(id);pendMark.position.set(x,nodeTopY(id)+0.01,z);pendMark.quaternion.setFromUnitVectors(V3(0,0,1),V3(0,1,0));}}
+/* ---------- pro Bild aktualisieren ---------- */
+function heatCol(T){const a=lerpStops(HOT,T);return new THREE.Color(a[0]/255,a[1]/255,a[2]/255);}
+function upd3(){
+  if(builtTopo!==topo)build3();
+  const c=circ;
+  LIVE.lamps.forEach(L=>{const T=L.p.burnt?T0:(rt.T[L.p.id]||T0),b=clamp((T-900)/1800,0,1),br=Math.pow(b,2.2);
+    const col=heatCol(T);L.fm.emissive.copy(col).multiplyScalar(T>750?Math.min(1.6,0.25+1.4*b):0);
+    L.gm.emissive.setRGB(1,0.85,0.55).multiplyScalar(br*0.6);L.gl.material.opacity=br*0.7;const s=0.05+0.4*br;L.gl.scale.set(s,s,1);});
+  LIVE.switches.forEach(S2=>{S2.lv.rotation.z=S2.p.on?0:0.6;});
+  // Netzgerät
+  const on=c.ps.on;DEV.ps.disp.upd(`${on}|${fmt(rt.psU,1)}|${rt.cc}`,fmt(Math.max(0,on?rt.psU:0),1),on,rt.cc);
+  DEV.ps.knob.rotation.z=Math.PI*0.75-Math.PI*1.5*(c.ps.U/PS.Umax);
+  DEV.ps.led.material.emissive.setHex(on?0x22c55e:0);DEV.ps.ccl.material.emissive.setHex(rt.cc?0xef4444:0);
+  DEV.ps.pwr.material=on?MAT.green||(MAT.green=std(0x16a34a)):MAT.dark;
+  [0,1].forEach(k=>{const r=reading(k),M=c.mm[k];DEV.mm[k].disp.upd(`${r.txt}|${r.unit}|${r.q}|${M.fuse}`,r,M.fuse);DEV.mm[k].dial.rotation.z=-M.dial*Math.PI/5;});
+}
+/* ---------- Kamera ---------- */
+const VIEWS={
+  all:null,
+  board:{t:[0,0.15,BZ+0.05],w:BW+0.2,h:BD*0.95,yaw:0,pitch:1.12},
+  ps:{t:[PSX,0.45,PSZ+0.45],w:2.0,h:1.15,yaw:0.0,pitch:0.28},
+  m0:{t:[MMX[0],0.78,MMZ+0.25],w:1.25,h:1.85,yaw:0,pitch:0.45},
+  m1:{t:[MMX[1],0.78,MMZ+0.25],w:1.25,h:1.85,yaw:0,pitch:0.45}
+};
+function fitAll(aspect){const t=Math.tan(camera.fov*Math.PI/360),w=5.3,h=4.3;return Math.max(h*0.5/t,w*0.52/(t*aspect))+0.6;}
+function setView(v,instant){
+  cam.view=v;const V=VIEWS[v];let to;
+  if(!V)to={t:V3(0.05,0.35,0.05),d:fitAll(camera.aspect||1),yaw:0,pitch:0.68};
+  else{const t=Math.tan(camera.fov*Math.PI/360),a=camera.aspect||1;to={t:V3(...V.t),d:Math.max(V.h*0.55/t,V.w*0.55/(t*a)),yaw:V.yaw,pitch:V.pitch};}
+  const from={t:cam.target.clone(),d:cam.base*cam.zoom,yaw:cam.yaw,pitch:cam.pitch};
+  if(instant){cam.target.copy(to.t);cam.base=to.d;cam.zoom=1;cam.yaw=to.yaw;cam.pitch=to.pitch;applyCam();}
+  else cam.anim={from,to,t:0};
+  document.querySelectorAll("#viewbar [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+}
+function animCam(dt){const A=cam.anim;if(!A)return;A.t=Math.min(1,A.t+dt/0.55);const e=A.t<.5?2*A.t*A.t:1-Math.pow(-2*A.t+2,2)/2;
+  cam.target.lerpVectors(A.from.t,A.to.t,e);cam.base=A.from.d+(A.to.d-A.from.d)*e;cam.zoom=1;cam.yaw=A.from.yaw+(A.to.yaw-A.from.yaw)*e;cam.pitch=A.from.pitch+(A.to.pitch-A.from.pitch)*e;applyCam();if(A.t>=1)cam.anim=null;}
+function applyCam(){const d=cam.base*cam.zoom;
+  camera.position.set(cam.target.x+d*Math.sin(cam.yaw)*Math.cos(cam.pitch),cam.target.y+d*Math.sin(cam.pitch),cam.target.z+d*Math.cos(cam.yaw)*Math.cos(cam.pitch));camera.lookAt(cam.target);}
+/* ---------- Antippen und Ziehen ---------- */
+function ndc(ev){const b=renderer.domElement.getBoundingClientRect();return new THREE.Vector2((ev.clientX-b.left)/b.width*2-1,-((ev.clientY-b.top)/b.height)*2+1);}
+function pick(ev){
+  ray3.setFromCamera(ndc(ev),camera);
+  const hs=ray3.intersectObjects(HIT.concat(DH),false);
+  for(const h of hs){if(h.object.userData.act)return{act:h.object.userData.act,pt:h.point,obj:h.object};}
+  return null;
+}
+const boardPlane=new THREE.Plane(V3(0,1,0),-(BTOP+PH));
+function boardPoint(ev){ray3.setFromCamera(ndc(ev),camera);const p=V3();return ray3.ray.intersectPlane(boardPlane,p)?p:null;}
+function gridOf(p){return{u:p.x/S+(GC-1)/2,v:(p.z-BZ)/S+(GR-1)/2};}
+function nearestNode(p){const{u,v}=gridOf(p),c=Math.round(u),r=Math.round(v);if(c<0||c>=GC||r<0||r>=GR)return null;return{id:nd(r,c),d:Math.hypot(u-c,v-r)};}
+function nearestEdge(p){const{u,v}=gridOf(p);let best=null;
+  const cand=[];const r=Math.round(v),c=Math.floor(u);if(r>=0&&r<GR&&c>=0&&c<GC-1)cand.push({e:`h:${r}:${c}`,d:Math.hypot(u-(c+0.5),v-r)});
+  const c2=Math.round(u),r2=Math.floor(v);if(c2>=0&&c2<GC&&r2>=0&&r2<GR-1)cand.push({e:`v:${r2}:${c2}`,d:Math.hypot(u-c2,v-(r2+0.5))});
+  cand.forEach(q=>{if(!best||q.d<best.d)best=q;});return best&&best.d<0.75?best:null;}
+function showGhost(e,okk){if(!ghost)return;if(!e){ghost.visible=false;return;}const P=edgePose(e);ghost.position.set(P.x,BTOP+PH/2+0.01,P.z);ghost.rotation.y=P.rot;ghost.material=okk?MAT.ghostOk:MAT.ghostNo;ghost.visible=true;}
+function bindPointer3(){
+  const el=renderer.domElement,pts=new Map();let g=null;
+  el.style.touchAction="none";
+  el.addEventListener("pointerdown",ev=>{ev.preventDefault();pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});try{el.setPointerCapture(ev.pointerId);}catch(e){}
+    if(pts.size===2){const a=[...pts.values()];g={pinch:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),zoom0:cam.zoom};cam.anim=null;return;}
+    const h=pick(ev);g={id:ev.pointerId,x:ev.clientX,y:ev.clientY,x0:ev.clientX,y0:ev.clientY,h,moved:false};
+    if(h&&h.act==="knob"){g.knob=true;g.u0=circ.ps.U;}
+    if(h&&h.act.startsWith("dial:")){g.dial=+h.act.slice(5);}
+    if(h&&h.act.startsWith("part:")&&tool==="hand"){g.part=+h.act.slice(5);}
+  });
+  el.addEventListener("pointermove",ev=>{
+    if(!pts.has(ev.pointerId)){if(ev.pointerType==="mouse"){const h=pick(ev);el.style.cursor=h&&h.act!=="board"?(h.act==="knob"||h.act.startsWith("dial")?"grab":"pointer"):"";}return;}
+    ev.preventDefault();pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(g&&g.pinch&&pts.size===2){const a=[...pts.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);cam.zoom=clamp(g.zoom0*g.pinch/Math.max(d,1),.35,1.8);applyCam();return;}
+    if(!g||g.id!==ev.pointerId)return;
+    const far=Math.hypot(ev.clientX-g.x0,ev.clientY-g.y0)>8;if(far)g.moved=true;
+    if(g.knob){const d=(ev.clientX-g.x0)-(ev.clientY-g.y0);setU(g.u0+d*PS.Umax/320);return;}
+    if(g.dial!=null){if(!g.moved)return;const D=DEV.mm[g.dial].dial;D.updateWorldMatrix(true,false);const c=V3(0,0,0).applyMatrix4(D.matrixWorld).project(camera);
+      const b=el.getBoundingClientRect(),cx=b.left+(c.x+1)/2*b.width,cy=b.top+(1-c.y)/2*b.height;let a=Math.atan2(ev.clientX-cx,-(ev.clientY-cy));if(a<0)a+=2*Math.PI;
+      setDial(g.dial,Math.round(a/(Math.PI/5))%10);return;}
+    if(g.part!=null){if(!g.moved)return;const p=boardPoint(ev),E=p&&nearestEdge(p);g.edge=E?E.e:null;const o=E&&partAt(E.e);showGhost(g.edge,E&&(!o||o.id===g.part));return;}
+    if(g.moved||g.h==null||g.h.act==="board"){const dx=ev.clientX-g.x,dy=ev.clientY-g.y;g.x=ev.clientX;g.y=ev.clientY;if(!g.moved)return;
+      cam.anim=null;cam.yaw=clamp(cam.yaw-dx*.006,-1.3,1.3);cam.pitch=clamp(cam.pitch+dy*.004,0.05,1.4);applyCam();}
+  });
+  const end=ev=>{pts.delete(ev.pointerId);if(!g)return;
+    if(g.pinch){if(pts.size===0)g=null;return;}
+    if(g.id!==ev.pointerId)return;
+    if(ev.type==="pointerup"){
+      if(g.part!=null&&g.moved){showGhost(null);if(g.edge)movePart(g.part,g.edge);}
+      else if(!g.moved)tapAct(g.h,boardPoint(ev));
+    }
+    showGhost(null);g=null;};
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+  el.addEventListener("wheel",ev=>{ev.preventDefault();cam.anim=null;cam.zoom=clamp(cam.zoom*(1+ev.deltaY*.001),.35,1.8);applyCam();},{passive:false});
+}
+
+/* ================= Stationen ================= */
+const ADJ={"größer":1,"kleiner":-1,"höher":1,"niedriger":-1};
+const A1=["größer","kleiner","höher","niedriger"];
+const FIT={"die Spannung":["größer","kleiner","höher","niedriger"],"die Stromstärke":["größer","kleiner"],"der Widerstand der Lampe":["größer","kleiner"],
+  "die Temperatur des Glühfadens":["höher","niedriger"],"die Anzahl der Lampen":["größer","kleiner"],"der Gesamtwiderstand":["größer","kleiner"],"die Gesamtstromstärke":["größer","kleiner"]};
+const REL=["=","<",">"];
+const near=(a,b,tol)=>Math.abs(a-b)<=Math.max(tol||0.03*Math.max(Math.abs(a),Math.abs(b)),0.005);
+const REAL_STECK="Im Unterricht arbeitet ihr am Schülertisch mit <b>Steckplatte</b>, Leitungs- und Lampenbausteinen, einem <b>Netzgerät</b> und zwei <b>Digitalmultimetern</b>. Genau diese Geräte findest du hier – mit denselben Buchsen und Drehschaltern.";
+const STATIONS=[
+{id:"start",tab:"Start",title:"Willkommen im Schaltungen-Labor",pre:"empty",sol:"start",build:"simple",schem:"simple",
+ lead:"Hier baust du auf einer Steckplatte Stromkreise mit Glühlampen auf, misst Spannung, Stromstärke und Widerstand und findest so die Gesetze der Reihen- und Parallelschaltung heraus.",
+ html:`<div class="card"><h3>So bedienst du das Labor</h3><ol class="steps">
+ <li><b>Ansicht:</b> Hintergrund mit einem Finger ziehen = drehen, zwei Finger = zoomen. Unten wählst du Ansichten: <span class="kbd">Platte</span>, <span class="kbd">Netzgerät</span>, <span class="kbd">MM 1</span>, <span class="kbd">MM 2</span>. <span class="kbd">⟲ Ansicht</span> zeigt wieder alles.</li>
+ <li><b>Bausteine setzen:</b> Wähle oben links einen Baustein (➖ Leitung, ⏻ Schalter, 💡 Lampe …) und tippe auf die Stelle der Steckplatte <b>zwischen zwei Steckpunkten</b>.</li>
+ <li><b>Bausteine bedienen und verschieben:</b> Mit ✋ tippst du auf einen Schalter, um ihn zu öffnen oder zu schließen. Bausteine kannst du mit dem Finger auf einen anderen Platz ziehen. Mit 🗑 entfernst du Bausteine und Kabel.</li>
+ <li><b>Kabel stecken:</b> Tippe auf eine <b>Buchse</b> (am Netzgerät oder Multimeter) und danach auf einen <b>Steckpunkt</b> der Platte. Tippst du auf eine belegte Buchse, ziehst du das Kabel wieder ab.</li>
+ <li><b>Netzgerät:</b> Taste <b>NETZ</b> antippen = ein/aus. Den <b>Drehknopf</b> mit dem Finger nach rechts oder oben ziehen = mehr Spannung (0 bis 12 V).</li>
+ <li><b>Multimeter:</b> Den <b>Drehschalter</b> rechts antippen = eine Stellung weiter, links antippen = eine Stellung zurück, oder mit dem Finger drehen. Wähle die <b>Größe</b> (V⎓ Spannung, A⎓ Stromstärke, Ω Widerstand) und den <b>Messbereich</b>.</li>
+ <li>Deine Messwerte, Antworten und Schaltungen werden <b>nur auf diesem Gerät</b> gespeichert.</li></ol></div>
+ <div class="card"><h3>Die Geräte</h3><table class="parts-tbl">
+ <tr><th>Gerät</th><th>Was du wissen musst</th></tr>
+ <tr><td>Steckplatte</td><td>Jeder Baustein verbindet zwei benachbarte Steckpunkte. Alles, was an einem Steckpunkt steckt, ist leitend miteinander verbunden.</td></tr>
+ <tr><td>Glühlampen</td><td><b>Lampe A:</b> 6 V | 0,1 A · <b>Lampe B:</b> 6 V | 0,3 A. Bei mehr als 6 V wird es für die Lampe gefährlich.</td></tr>
+ <tr><td>Netzgerät</td><td>Gleichspannung 0 … 12 V, Buchsen <b style="color:#dc2626">+</b> und <b style="color:#2563eb">−</b>. Bei mehr als 2 A schaltet es auf <b>Überlast</b> (Kurzschluss-Schutz).</td></tr>
+ <tr><td>Multimeter</td><td>Buchsen: <b>COM</b> (schwarzes Kabel, immer), <b>VΩ</b> für Spannung und Widerstand, <b>mA</b> für kleine Ströme bis 200 mA (mit Sicherung 250 mA), <b>10A</b> für große Ströme.<br>Anzeige <b>OL</b> = Überlauf: Messbereich zu klein.</td></tr></table></div>
+ <div class="card"><h3>Probier es aus: dein erster Stromkreis</h3><ol class="steps"><li>Wähle ➖ <b>Leitung</b> und tippe auf die Steckplatte zwischen zwei Steckpunkte. Lege so einen Weg aus Leitungen, einem <b>Schalter</b> ⏻ und einer <b>Lampe A</b> 💡 – wie im Schaltplan unten.</li><li>Tippe auf die Buchse <b style="color:#dc2626">+</b> des Netzgeräts und dann auf den Anfang deines Wegs, danach auf <b style="color:#2563eb">−</b> und das Ende des Wegs.</li><li>Schalte das Netzgerät ein und stelle etwa <b>6 V</b> ein. Schließe den Schalter (mit ✋ antippen). Die Lampe L1 leuchtet. Tippe auf <b>Schaltung prüfen</b>.</li><li>Drehe die Spannung hoch und wieder herunter. Beobachte den Glühfaden.</li><li>Öffne den Schalter, entferne eine Leitung und setze sie an anderer Stelle wieder ein.</li></ol></div>`,
+ qs:[{q:"Warum leuchtet die Lampe erst, wenn der Schalter geschlossen ist?",o:["Erst dann ist der Stromkreis geschlossen und es fließt ein Strom.","Der Schalter erzeugt die Spannung.","Der Schalter macht die Lampe warm."],c:0,ex:"Strom fließt nur in einem geschlossenen Stromkreis: vom Pluspol durch die Lampe zurück zum Minuspol."},
+     {q:"Was bewirkst du, wenn du am Netzgerät die Spannung erhöhst?",o:["Die Lampe leuchtet heller, weil ein größerer Strom fließt.","Die Lampe leuchtet gleich hell.","Die Lampe geht aus."],c:0,ex:"Die Spannung ist der „Antrieb“ für den Strom. Größere Spannung → größere Stromstärke → hellere Lampe."}],
+ merk:"Ein Strom fließt nur in einem <b>geschlossenen Stromkreis</b>. Die <b>Spannung</b> des Netzgeräts treibt den Strom an."},
+
+{id:"v1",tab:"V1 Messen",title:"V1: Spannung und Stromstärke messen",pre:"empty",sol:"simple",build:"simple",schem:"simple",
+ lead:"Wie misst du mit einem Multimeter die Spannung an einer Lampe und die Stromstärke durch die Lampe?",
+ real:REAL_STECK+" Aus dem Lernpfad kennst du schon: Die <b>Spannung</b> ist ein Unterschied zwischen zwei Punkten, die <b>Stromstärke</b> gibt an, wie viel Ladung pro Sekunde durch einen Leiter fließt.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Lege mit Leitungen (➖), einem Schalter (⏻) und einer Lampe A (💡) einen Weg vom Pluspol über den Schalter und die Lampe zurück zum Minuspol. Stecke die Kabel des Netzgeräts an die beiden Enden dieses Wegs (Buchse antippen, dann Steckpunkt).","Schalte das <b>Netzgerät</b> ein, stelle <b>6 V</b> ein und schließe den Schalter. Die Lampe L1 leuchtet. Tippe auf <b>Schaltung prüfen</b>.",
+  "<b>Spannung messen:</b> Stelle Multimeter 1 auf <b>V⎓ 20</b>. Stecke ein Kabel von <b>COM</b> und eines von <b>VΩ</b> an die <b>beiden Anschlüsse der Lampe</b> (Steckpunkte direkt an der Lampe). Das Voltmeter liegt jetzt <b>parallel</b> zur Lampe.",
+  "<b>Stromstärke messen:</b> Der Strom muss <b>durch</b> das Messgerät fließen. Entferne mit 🗑 eine Leitung im Stromkreis (z. B. unten). Stelle Multimeter 2 auf <b>A⎓ 200m</b>, stecke Kabel in <b>COM</b> und <b>mA</b> und überbrücke damit die Lücke. Das Amperemeter liegt jetzt <b>in Reihe</b> zur Lampe.",
+  "Übernimm die Werte mit <b>⇩ MM1</b> bzw. <b>⇩ MM2</b> in die Tabelle. Miss bei <b>2 V, 4 V und 6 V</b>.",
+  "<b>Fehler ausprobieren (erlaubt!):</b> Was passiert, wenn das Voltmeter <b>in Reihe</b> steckt? Was passiert, wenn das Amperemeter <b>parallel</b> zur Lampe steckt? Danach musst du die Sicherung wechseln."],
+ table:{cols:[{k:"u",l:"U in V",q:"V",d:2},{k:"i",l:"I in A",q:"A",d:3}],axes:[{x:"u",y:"i",xl:"U in V",yl:"I in A",n:"I über U"}]},
+ qs:[{q:"Wie baust du ein Amperemeter in den Stromkreis ein?",o:["Parallel zur Lampe, an ihre beiden Anschlüsse.","In Reihe: Der Stromkreis wird aufgetrennt und der Strom fließt durch das Messgerät.","Das ist egal, es misst immer richtig."],c:1,ex:"Das Amperemeter misst den Strom, der durch es hindurchfließt. Deshalb muss der Strom durch das Messgerät fließen."},
+     {q:"Wie schließt du ein Voltmeter an?",o:["Parallel zur Lampe – an ihre beiden Anschlüsse.","In Reihe, wie ein Amperemeter.","Nur ein Kabel an den Pluspol."],c:0,ex:"Die Spannung ist ein Unterschied zwischen zwei Punkten. Das Voltmeter vergleicht die beiden Anschlüsse der Lampe."},
+     {q:"Was passiert, wenn das Amperemeter parallel zur Lampe geschaltet wird?",o:["Die Lampe leuchtet heller.","Nichts, es zeigt nur einen falschen Wert.","Kurzschluss: Fast der ganze Strom fließt durch das Amperemeter, die Lampe geht aus und die Sicherung brennt durch."],c:2,ex:"Ein Amperemeter hat einen sehr kleinen Widerstand (hier 1 Ω im mA-Eingang). Parallel zur Lampe ist es fast wie ein Draht – ein Kurzschluss."},
+     {q:"Das Voltmeter steckt versehentlich in Reihe. Was beobachtest du?",o:["Die Lampe ist aus und das Voltmeter zeigt fast die ganze Spannung des Netzgeräts.","Die Lampe leuchtet heller.","Die Sicherung brennt durch."],c:0,ex:"Ein Voltmeter hat einen sehr großen Widerstand (hier 10 MΩ). In Reihe lässt es fast keinen Strom durch."}],
+ info:"Das <b>Amperemeter</b> hat einen sehr kleinen Widerstand, damit es den Strom kaum behindert. Es wird <b>in Reihe</b> eingebaut, damit derselbe Strom durch Lampe und Messgerät fließt. Das <b>Voltmeter</b> hat einen sehr großen Widerstand, damit kaum Strom durch das Messgerät fließt. Es wird <b>parallel</b> zum Bauteil angeschlossen. Wähle zuerst einen großen Messbereich und schalte dann herunter, bis die Anzeige möglichst viele Stellen hat.<br><i>Modell dieser Simulation:</i> Multimeter mit 10 MΩ Eingangswiderstand, 1 Ω (mA-Eingang) bzw. 0,01 Ω (10-A-Eingang); die Messwerte sind Modellwerte.",
+ merk:"Ein <b>Amperemeter</b> wird immer <b>in Reihe</b> geschaltet, ein <b>Voltmeter</b> immer <b>parallel</b> zum Bauteil. Beginne mit dem <b>größten Messbereich</b>."},
+
+{id:"v2",tab:"V2 Lampe",title:"V2: Der Widerstand einer Glühlampe",pre:"empty",sol:"v2",build:"simple",schem:"meters",
+ lead:"Hat eine Glühlampe immer denselben Widerstand – egal, ob sie kalt ist oder hell leuchtet?",
+ real:"Im Unterricht habt ihr den <b>Widerstand</b> R = U : I kennengelernt (Einheit 1 Ω, Ohm). Er gibt an, wie stark ein Bauteil den Strom behindert. Der Glühfaden einer Lampe wird beim Leuchten über 2000 °C heiß.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Einfacher Stromkreis mit Lampe A, dazu <b>Multimeter 1 als Voltmeter parallel</b> zur Lampe (V⎓ 20, Buchsen VΩ und COM) und <b>Multimeter 2 als Amperemeter in Reihe</b> (A⎓ 200m, Buchsen mA und COM; dafür eine Lücke im Stromkreis lassen). Prüfe mit <b>Schaltung prüfen</b>.",
+  "Schalte das Netzgerät ein. Miss U und I bei <b>1 V, 2 V, 3 V … 6 V</b>. Die Tabelle berechnet <b>R = U : I</b>.",
+  "Beobachte den <b>Glühfaden</b>: Ab welcher Spannung glüht er sichtbar?",
+  "<b>Kaltwiderstand:</b> Schalte das Netzgerät <b>aus</b>. Stelle Multimeter 1 auf <b>Ω 200</b>. Es misst jetzt den Widerstand der Lampe. Beobachte die Anzeige ein paar Sekunden lang, während der Glühfaden abkühlt. Vergleiche den Endwert (<b>kalte</b> Lampe) mit deinen Werten aus der Tabelle.",
+  "Probiere: Was zeigt das Ohmmeter, wenn das Netzgerät eingeschaltet ist?"],
+ table:{cols:[{k:"u",l:"U in V",q:"V",d:2},{k:"i",l:"I in A",q:"A",d:3},{k:"r",l:"R = U : I in Ω",calc:r=>r.u!=null&&r.i?r.u/r.i:null,d:1}],
+   axes:[{x:"u",y:"i",xl:"U in V",yl:"I in A",n:"I über U"},{x:"u",y:"r",xl:"U in V",yl:"R in Ω",n:"R über U"}]},
+ jd:{qty:["die Spannung","die Stromstärke","die Temperatur des Glühfadens"],res:["der Widerstand der Lampe","die Temperatur des Glühfadens","die Stromstärke"],
+   slots:["Wie hängt der Widerstand der Lampe von der Spannung ab?","Woran liegt das? Denke an den Glühfaden."],
+   ok:[{q:"die Spannung",r:["der Widerstand der Lampe","die Temperatur des Glühfadens","die Stromstärke"],rel:1,h:"Mit der Spannung steigen Stromstärke, Temperatur und Widerstand."},
+       {q:"die Temperatur des Glühfadens",r:["der Widerstand der Lampe"],rel:1,h:"Ein heißer Metalldraht leitet schlechter: Wolfram ist ein Kaltleiter."},
+       {q:"die Stromstärke",r:["der Widerstand der Lampe","die Temperatur des Glühfadens"],rel:1,h:"Ein größerer Strom heizt den Glühfaden stärker auf."}]},
+ qs:[{q:"Das Ohmmeter zeigt an der kalten Lampe A etwa 4 Ω. Bei 6 V ergibt U : I aber etwa 60 Ω. Warum?",o:["Das Ohmmeter ist ungenau.","Der heiße Glühfaden hat einen viel größeren Widerstand als der kalte.","Die Spannung macht den Glühfaden dünner."],c:1,ex:"Je heißer ein Metall ist, desto stärker schwingen seine Atome und desto mehr behindern sie die Elektronen. Der Widerstand steigt."},
+     {q:"Warum misst man einen Widerstand mit dem Ohmmeter nur bei ausgeschaltetem Netzgerät?",o:["Das Ohmmeter schickt selbst einen kleinen Messstrom und rechnet R = U : I. Eine fremde Spannung verfälscht das.","Weil das Ohmmeter sonst zu warm wird.","Das ist egal, man kann auch mit Spannung messen."],c:0,ex:"Ein Ohmmeter misst die Spannung, die sein eigener kleiner Prüfstrom erzeugt. Liegt noch eine andere Spannung an, ist der Wert Unsinn – und das Gerät kann beschädigt werden."},
+     {q:"Ist die Kennlinie der Glühlampe (I über U) eine Gerade durch den Ursprung?",o:["Ja, I und U sind proportional.","Nein, sie wird nach oben steiler.","Nein, sie wird flacher, weil der Widerstand mit der Spannung wächst."],c:2,ex:"Wäre R konstant, wäre I ~ U. Bei der Glühlampe wächst R, deshalb wächst I immer langsamer."}],
+ info:"Der Widerstand ist definiert als <b>R = U : I</b>. Bei der Glühlampe ist er nicht konstant: Der Glühfaden aus Wolfram wird mit wachsender Stromstärke heißer, und ein heißes Metall hat einen größeren Widerstand (<b>Kaltleiter</b>). Deshalb ist der Kaltwiderstand (Ohmmeter) etwa 14-mal kleiner als der Widerstand im Betrieb. Beim Einschalten fließt kurz ein großer Einschaltstrom – darum brennen Glühlampen oft beim Einschalten durch.<br><i>Modell dieser Simulation:</i> R = R<sub>kalt</sub> · (T : 293 K)<sup>1,2</sup>; die Temperatur folgt aus der Wärmebilanz des Glühfadens.",
+ merk:"<b>R = U : I</b>, Einheit 1 Ω (Ohm). Der Widerstand einer Glühlampe ist <b>nicht konstant</b>: Je heißer der Glühfaden, desto größer ist sein Widerstand. Widerstände misst man mit dem Ohmmeter nur im <b>spannungsfreien</b> Stromkreis."},
+
+{id:"v3",tab:"V3 Reihe: I",title:"V3: Reihenschaltung – Stromstärke",pre:"empty",sol:"series",build:"series",schem:"series",
+ lead:"Zwei Lampen sind hintereinander geschaltet. Ist die Stromstärke vor, zwischen und hinter den Lampen gleich – oder wird Strom „verbraucht“?",
+ real:REAL_STECK+" Bei der <b>Reihenschaltung</b> (Hintereinanderschaltung) gibt es nur <b>einen</b> Weg für den Strom – wie bei einer alten Lichterkette.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Zwei Lampen A (L1 und L2) und ein Schalter liegen <b>hintereinander</b> auf <b>einem</b> Weg vom Plus- zum Minuspol. Schalte das Netzgerät ein (6 V) und tippe auf <b>Schaltung prüfen</b>.",
+  "Stelle beide Multimeter auf <b>A⎓ 200m</b>. Baue Multimeter 1 <b>vor L1</b> ein: Entferne eine Leitung oben und überbrücke die Lücke mit den Kabeln aus <b>mA</b> und <b>COM</b>.",
+  "Baue Multimeter 2 <b>zwischen L1 und L2</b> ein. Übernimm I₁ und I₂ in die Tabelle.",
+  "Baue ein Amperemeter <b>hinter L2</b> ein und miss I₃. Wiederhole alles bei einer anderen Spannung.",
+  "Zusatz: Ersetze L2 durch <b>Lampe B</b> (6 V | 0,3 A). Leuchten beide gleich hell? Ist die Stromstärke trotzdem überall gleich?"],
+ table:{cols:[{k:"a",l:"I₁ vor L1 in A",q:"A",d:3},{k:"b",l:"I₂ zwischen in A",q:"A",d:3},{k:"c",l:"I₃ hinter L2 in A",q:"A",d:3}],axes:[{x:"a",y:"b",xl:"I₁ in A",yl:"I₂ in A",n:"I₂ über I₁",diag:true}]},
+ law:{lhs:"I<sub>ges</sub>",opts:["I₁ = I₂ (überall gleich)","I₁ + I₂","I₁ − I₂"],ok:["=",0],test:r=>[r.a,r.b,r.c].filter(v=>v!=null).length>=2?(()=>{const v=[r.a,r.b,r.c].filter(v=>v!=null);return v.every(x=>near(x,v[0]));})():null,
+   tl:"I₁, I₂ (und I₃) gleich groß"},
+ qs:[{q:"Ein Mitschüler sagt: „Die erste Lampe verbraucht Strom, deshalb bekommt die zweite weniger.“ Stimmt das?",o:["Ja, die zweite Lampe bekommt weniger Strom.","Nein: Die Stromstärke ist überall gleich. Die Lampen wandeln Energie um, aber die Ladung fließt vollständig weiter.","Das hängt davon ab, welche Lampe näher am Pluspol ist."],c:1,ex:"Es geht keine Ladung verloren. Was die Lampen „verbrauchen“, ist Energie, nicht Strom."},
+     {q:"Du entfernst in der Reihenschaltung eine Lampe. Was passiert?",o:["Die andere Lampe leuchtet heller.","Nur die entfernte Lampe ist aus.","Beide Lampen gehen aus, weil der Stromkreis unterbrochen ist."],c:2,ex:"In der Reihenschaltung gibt es nur einen Weg. Ist er an einer Stelle unterbrochen, fließt nirgends mehr Strom."}],
+ info:"In der Reihenschaltung gibt es nur einen Stromweg. Jede Ladung, die pro Sekunde in eine Lampe hineinfließt, fließt auch wieder heraus – es geht keine Ladung verloren. Deshalb zeigen alle Amperemeter denselben Wert. Die Lampen wandeln die <b>Energie</b> der Ladungsträger in Licht und Wärme um.<br><i>Hinweis:</i> Kleine Unterschiede in der letzten Stelle kommen vom Messgerät (Anzeige-Auflösung).",
+ merk:"In der <b>Reihenschaltung</b> ist die Stromstärke an jeder Stelle gleich groß:<br><b>I<sub>ges</sub> = I<sub>1</sub> = I<sub>2</sub></b>"},
+
+{id:"v4",tab:"V4 Reihe: U",title:"V4: Reihenschaltung – Spannung",pre:"empty",sol:"series",build:"series",schem:"series",
+ lead:"Wie teilt sich die Spannung des Netzgeräts auf zwei Lampen in Reihe auf?",
+ real:REAL_STECK+" Eine Spannung misst du immer <b>zwischen zwei Punkten</b> – also parallel zu dem, was du untersuchen willst.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Reihenschaltung aus zwei Lampen A mit Schalter – oder übernimm deine Schaltung aus V3 (Knopf beim Schaltplan). Prüfe sie mit eingeschaltetem Netzgerät.","Schalte das Netzgerät ein und stelle <b>6 V</b> ein. Stelle beide Multimeter auf <b>V⎓ 20</b>.",
+  "Miss mit Multimeter 1 die <b>Gesamtspannung</b> U<sub>ges</sub>: Kabel aus COM und VΩ an die beiden Steckpunkte, an denen das Netzgerät angeschlossen ist.",
+  "Miss mit Multimeter 2 die Spannung <b>an L1</b> (U₁), danach <b>an L2</b> (U₂). Übernimm die Werte.",
+  "Vergleiche U₁ + U₂ mit U<sub>ges</sub>. Wiederhole bei <b>4 V</b> und <b>8 V</b>.",
+  "Zusatz: Ersetze L2 durch <b>Lampe B</b>. Wie verteilt sich die Spannung jetzt? An welcher Lampe liegt mehr Spannung?"],
+ table:{cols:[{k:"g",l:"U<sub>ges</sub> in V",q:"V",d:2},{k:"a",l:"U₁ in V",q:"V",d:2},{k:"b",l:"U₂ in V",q:"V",d:2},{k:"s",l:"U₁ + U₂ in V",calc:r=>r.a!=null&&r.b!=null?r.a+r.b:null,d:2}],
+   axes:[{x:"g",y:"s",xl:"U_ges in V",yl:"U₁ + U₂ in V",n:"U₁ + U₂ über U_ges",diag:true}]},
+ law:{lhs:"U<sub>ges</sub>",opts:["U₁ = U₂ (überall gleich)","U₁ + U₂","U₁ − U₂"],ok:["=",1],test:r=>r.g!=null&&r.a!=null&&r.b!=null?near(r.g,r.a+r.b,0.03*r.g+0.02):null,tl:"U₁ + U₂ = U<sub>ges</sub>"},
+ qs:[{q:"Zwei gleiche Lampen sind in Reihe an 6 V angeschlossen. Welche Spannung liegt an jeder Lampe?",o:["6 V","3 V","12 V"],c:1,ex:"Die 6 V teilen sich auf: 3 V + 3 V = 6 V."},
+     {q:"Lampe A (6 V | 0,1 A) und Lampe B (6 V | 0,3 A) sind in Reihe. Fast nur Lampe A leuchtet. An welcher Lampe liegt die größere Spannung?",o:["An Lampe A – sie hat den größeren Widerstand.","An Lampe B.","An beiden gleich viel."],c:0,ex:"Durch beide fließt derselbe Strom. Nach U = R · I liegt am größeren Widerstand die größere Spannung."}],
+ info:"Die Spannung gibt an, wie viel Energie jede Ladung auf ihrem Weg abgibt. In der Reihenschaltung geben die Ladungen ihre Energie nacheinander in L1 und L2 ab. Deshalb ist die Summe der Teilspannungen gleich der Gesamtspannung. Weil durch beide Lampen derselbe Strom fließt, liegt am Bauteil mit dem <b>größeren Widerstand</b> die <b>größere Spannung</b> (U = R · I).",
+ merk:"In der <b>Reihenschaltung</b> teilt sich die Gesamtspannung auf:<br><b>U<sub>ges</sub> = U<sub>1</sub> + U<sub>2</sub></b><br>Am größeren Widerstand liegt die größere Teilspannung."},
+
+{id:"v5",tab:"V5 Reihe: R",title:"V5: Reihenschaltung – Widerstand",pre:"empty",sol:"series",build:"series",schem:"series",
+ lead:"Wie groß ist der Gesamtwiderstand von zwei Lampen, die in Reihe geschaltet sind?",
+ real:REAL_STECK+" Widerstände misst das Multimeter in der Stellung <b>Ω</b>. Dabei schickt es selbst einen kleinen Prüfstrom durch das Bauteil.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Reihenschaltung aus zwei Lampen A mit Schalter – oder übernimm deine Schaltung aus V3 (Knopf beim Schaltplan). Prüfe sie mit eingeschaltetem Netzgerät.","Schalte das Netzgerät <b>aus</b> – Widerstände misst man nur ohne Spannung!",
+  "Stelle Multimeter 1 auf <b>Ω 200</b>. Miss <b>R₁</b> (Kabel aus COM und VΩ an die beiden Anschlüsse von L1), dann <b>R₂</b> und dann den <b>Gesamtwiderstand R<sub>ges</sub></b> über beide Lampen zusammen.",
+  "Die Tabelle berechnet R₁ + R₂. Vergleiche mit R<sub>ges</sub>.",
+  "Baue eine <b>dritte Lampe</b> in Reihe ein (eine Leitung durch Lampe A ersetzen). Wie ändert sich R<sub>ges</sub>? Schalte dann ein: Wie ändern sich Helligkeit und Stromstärke?",
+  "Für Profis: Miss bei eingeschaltetem Netzgerät U und I und berechne R = U : I für die <b>heißen</b> Lampen. Gilt die Regel dann auch?"],
+ table:{cols:[{k:"a",l:"R₁ in Ω",q:"O",d:1},{k:"b",l:"R₂ in Ω",q:"O",d:1},{k:"g",l:"R<sub>ges</sub> in Ω",q:"O",d:1},{k:"s",l:"R₁ + R₂ in Ω",calc:r=>r.a!=null&&r.b!=null?r.a+r.b:null,d:1}],
+   axes:[{x:"g",y:"s",xl:"R_ges in Ω",yl:"R₁ + R₂ in Ω",n:"R₁ + R₂ über R_ges",diag:true}]},
+ law:{lhs:"R<sub>ges</sub>",opts:["R₁ = R₂ (überall gleich)","R₁ − R₂","R₁ + R₂"],ok:["=",2],test:r=>r.g!=null&&r.a!=null&&r.b!=null?near(r.g,r.a+r.b,0.04*r.g+0.15):null,tl:"R₁ + R₂ = R<sub>ges</sub>"},
+ jd:{qty:["die Anzahl der Lampen","die Spannung"],res:["der Gesamtwiderstand","die Stromstärke"],
+   slots:["Was passiert mit dem Gesamtwiderstand, wenn du mehr Lampen in Reihe schaltest?","Und was passiert dann mit der Stromstärke (bei gleicher Spannung)?"],
+   ok:[{q:"die Anzahl der Lampen",r:["der Gesamtwiderstand"],rel:1,h:"Jede weitere Lampe ist ein zusätzliches Hindernis auf dem einzigen Weg."},
+       {q:"die Anzahl der Lampen",r:["die Stromstärke"],rel:-1,h:"Größerer Gesamtwiderstand bei gleicher Spannung → kleinere Stromstärke."},
+       {q:"die Spannung",r:["die Stromstärke","der Gesamtwiderstand"],rel:1,h:"Das stimmt auch – hier ist aber nach der Anzahl der Lampen gefragt."}]},
+ qs:[{q:"R₁ = 20 Ω und R₂ = 40 Ω sind in Reihe geschaltet. Wie groß ist R<sub>ges</sub>?",o:["13,3 Ω","20 Ω","60 Ω"],c:2,ex:"In Reihe addieren sich die Widerstände: 20 Ω + 40 Ω = 60 Ω."},
+     {q:"Warum wird die Stromstärke kleiner, wenn du mehr Lampen in Reihe schaltest?",o:["Weil der Gesamtwiderstand größer wird.","Weil die Lampen den Strom verbrauchen.","Weil das Netzgerät dann weniger Spannung liefert."],c:0,ex:"Bei gleicher Spannung gilt: Größerer Widerstand → kleinerer Strom (I = U : R)."}],
+ info:"In der Reihenschaltung muss der Strom nacheinander durch alle Bauteile – die Hindernisse addieren sich. Aus U<sub>ges</sub> = U₁ + U₂ und überall gleichem I folgt: R<sub>ges</sub> · I = R₁ · I + R₂ · I, also <b>R<sub>ges</sub> = R₁ + R₂</b>. Das gilt für kalte Lampen (Ohmmeter) und für heiße Lampen (R = U : I) – aber die Werte sind sehr verschieden.<br><i>Modell dieser Simulation:</i> Das Ohmmeter schickt 1 mA (Bereich 200 Ω) durch die Schaltung; das erwärmt die Lampen nicht.",
+ merk:"In der <b>Reihenschaltung</b> addieren sich die Widerstände:<br><b>R<sub>ges</sub> = R<sub>1</sub> + R<sub>2</sub></b><br>Je mehr Bauteile in Reihe, desto größer R<sub>ges</sub> und desto kleiner die Stromstärke."},
+
+{id:"v6",tab:"V6 Parallel: U",title:"V6: Parallelschaltung – Spannung",pre:"empty",sol:"parallel",build:"parallel",schem:"parallel",
+ lead:"Zwei Lampen sind nebeneinander (parallel) geschaltet. Welche Spannung liegt an jeder Lampe?",
+ real:REAL_STECK+" Bei der <b>Parallelschaltung</b> hat der Strom mehrere Wege (<b>Zweige</b>). So sind auch alle Geräte im Haushalt an die Steckdosen angeschlossen.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Zwei Lampen A (L1 und L2) bekommen <b>jede ihren eigenen Zweig</b>: Lege eine Plus-Leitung und eine Minus-Leitung und verbinde sie über L1 und über L2. Schalte ein (6 V) und tippe auf <b>Schaltung prüfen</b>.","Stelle beide Multimeter auf <b>V⎓ 20</b>.",
+  "Miss mit Multimeter 1 die <b>Gesamtspannung</b> U<sub>ges</sub> an den Anschluss-Steckpunkten des Netzgeräts.",
+  "Miss mit Multimeter 2 die Spannung <b>an L1</b> (U₁), danach <b>an L2</b> (U₂). Übernimm die Werte. Wiederhole bei einer anderen Spannung.",
+  "Entferne L1 mit 🗑: Leuchtet L2 weiter? Ändert sich U₂?",
+  "Zusatz: Ersetze L2 durch <b>Lampe B</b>. Ist U₂ jetzt anders?"],
+ table:{cols:[{k:"g",l:"U<sub>ges</sub> in V",q:"V",d:2},{k:"a",l:"U₁ in V",q:"V",d:2},{k:"b",l:"U₂ in V",q:"V",d:2}],
+   axes:[{x:"g",y:"a",xl:"U_ges in V",yl:"U₁ in V",n:"U₁ über U_ges",diag:true},{x:"g",y:"b",xl:"U_ges in V",yl:"U₂ in V",n:"U₂ über U_ges",diag:true}]},
+ law:{lhs:"U<sub>ges</sub>",opts:["U₁ + U₂","U₁ = U₂ (überall gleich)","U₁ − U₂"],ok:["=",1],test:r=>r.g!=null&&r.a!=null&&r.b!=null?near(r.g,r.a,0.03*r.g+0.02)&&near(r.g,r.b,0.03*r.g+0.02):null,tl:"U₁ = U₂ = U<sub>ges</sub>"},
+ qs:[{q:"Im Haus sind eine Lampe und ein Fernseher parallel an 230 V angeschlossen. Welche Spannung liegt am Fernseher?",o:["Weniger als 230 V, weil die Lampe auch etwas abbekommt.","115 V","230 V – wie an jedem Gerät."],c:2,ex:"In der Parallelschaltung liegt jeder Zweig direkt an der vollen Spannung."},
+     {q:"Du entfernst L1. Was passiert mit L2?",o:["L2 leuchtet gleich hell weiter.","L2 geht aus.","L2 leuchtet viel heller."],c:0,ex:"L2 hat ihren eigenen Zweig und liegt weiter an derselben Spannung."}],
+ info:"In der Parallelschaltung ist jede Lampe mit ihren beiden Anschlüssen direkt mit den beiden Polen des Netzgeräts verbunden (über Leitungen, die fast keinen Widerstand haben). Zwischen den Anschlüssen jeder Lampe liegt deshalb dieselbe Spannung.",
+ merk:"In der <b>Parallelschaltung</b> liegt an allen Zweigen dieselbe Spannung:<br><b>U<sub>ges</sub> = U<sub>1</sub> = U<sub>2</sub></b>"},
+
+{id:"v7",tab:"V7 Parallel: I",title:"V7: Parallelschaltung – Stromstärke",pre:"empty",sol:"parallel",build:"parallel",schem:"parallel",
+ lead:"Wie verteilt sich der Strom auf die Zweige einer Parallelschaltung?",
+ real:REAL_STECK+" Eine Stelle, an der sich der Strom aufteilt, heißt <b>Knoten</b> (Verzweigungspunkt).",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Parallelschaltung aus zwei Lampen A mit Schalter – oder übernimm deine Schaltung aus V6 (Knopf beim Schaltplan). Prüfe sie mit eingeschaltetem Netzgerät.","Schalte das Netzgerät ein (6 V). Stelle Multimeter 1 auf <b>A⎓ 10A</b> und stecke das rote Kabel in die Buchse <b>10A</b>. Tipp: Der Gesamtstrom ist größer als der Strom einer Lampe.",
+  "Baue Multimeter 1 in die <b>Hauptleitung</b> ein (z. B. statt der Leitung direkt hinter dem Schalter): I<sub>ges</sub>.",
+  "Stelle Multimeter 2 auf <b>A⎓ 200m</b> (Buchse <b>mA</b>) und baue es in den <b>Zweig von L1</b> ein (statt der Leitung über L1): I₁. Danach in den Zweig von L2: I₂.",
+  "Vergleiche I₁ + I₂ mit I<sub>ges</sub>.",
+  "Zusatz: Schalte eine <b>dritte Lampe</b> parallel. Wie ändert sich I<sub>ges</sub>? Ersetze eine Lampe durch Lampe B (0,3 A) – welcher Messbereich passt dann?"],
+ table:{cols:[{k:"g",l:"I<sub>ges</sub> in A",q:"A",d:3},{k:"a",l:"I₁ in A",q:"A",d:3},{k:"b",l:"I₂ in A",q:"A",d:3},{k:"s",l:"I₁ + I₂ in A",calc:r=>r.a!=null&&r.b!=null?r.a+r.b:null,d:3}],
+   axes:[{x:"g",y:"s",xl:"I_ges in A",yl:"I₁ + I₂ in A",n:"I₁ + I₂ über I_ges",diag:true}]},
+ law:{lhs:"I<sub>ges</sub>",opts:["I₁ = I₂ (überall gleich)","I₁ − I₂","I₁ + I₂"],ok:["=",2],test:r=>r.g!=null&&r.a!=null&&r.b!=null?near(r.g,r.a+r.b,0.04*r.g+0.011):null,tl:"I₁ + I₂ = I<sub>ges</sub>"},
+ qs:[{q:"I₁ = 0,1 A und I₂ = 0,3 A. Wie groß ist I<sub>ges</sub>?",o:["0,3 A","0,4 A","0,2 A"],c:1,ex:"Der Gesamtstrom teilt sich auf die Zweige auf: 0,1 A + 0,3 A = 0,4 A."},
+     {q:"Zwei Lampen A (je 0,1 A) sind parallel. Warum ist der 200-mA-Bereich für I<sub>ges</sub> keine gute Wahl?",o:["I<sub>ges</sub> liegt bei etwa 0,2 A – an der Grenze des Bereichs; schon etwas mehr Spannung lässt die Sicherung durchbrennen.","Der 200-mA-Bereich misst nur Spannungen.","Im 200-mA-Bereich leuchten die Lampen nicht."],c:0,ex:"Die mA-Buchse ist mit 250 mA abgesichert. Für größere Ströme nimmt man die Buchse 10A."},
+     {q:"Durch welchen Zweig fließt der größere Strom?",o:["Durch den Zweig mit dem größeren Widerstand.","Durch den Zweig mit dem kleineren Widerstand.","Durch beide immer gleich viel."],c:1,ex:"An beiden Zweigen liegt dieselbe Spannung. Nach I = U : R fließt durch den kleineren Widerstand der größere Strom."}],
+ info:"Am Knoten teilt sich der Strom auf. Weil keine Ladung verloren geht und keine dazukommt, ist die Summe der Zweigströme gleich dem Gesamtstrom (<b>Knotenregel</b>). Jeder zusätzliche Zweig öffnet einen weiteren Weg – deshalb wird der Gesamtstrom größer.",
+ merk:"In der <b>Parallelschaltung</b> teilt sich der Strom auf die Zweige auf:<br><b>I<sub>ges</sub> = I<sub>1</sub> + I<sub>2</sub></b><br>Durch den Zweig mit dem kleineren Widerstand fließt der größere Strom."},
+
+{id:"v8",tab:"V8 Parallel: R",title:"V8: Parallelschaltung – Widerstand",pre:"empty",sol:"parallel",build:"parallel",schem:"parallel",
+ lead:"Wird der Gesamtwiderstand größer oder kleiner, wenn man Lampen parallel schaltet?",
+ real:REAL_STECK+" Ein Ohmmeter misst immer <b>alles</b>, was zwischen seinen beiden Kabeln liegt – auch Wege, an die man nicht gedacht hat.",
+ steps:["<b>Aufbauen:</b> Stecke die Schaltung nach dem <b>Schaltplan</b> auf die leere Steckplatte. Parallelschaltung aus zwei Lampen A mit Schalter – oder übernimm deine Schaltung aus V6 (Knopf beim Schaltplan). Prüfe sie mit eingeschaltetem Netzgerät.","Schalte das Netzgerät <b>aus</b>. Stelle Multimeter 1 auf <b>Ω 200</b>.",
+  "Miss den Widerstand an L1. Achtung: Solange L2 angeschlossen ist, misst du die <b>ganze Parallelschaltung</b>! Entferne darum zum Messen von R₁ die Leitung über L2 (Zweig 2 offen) – und umgekehrt für R₂.",
+  "Setze die Leitungen wieder ein und miss <b>R<sub>ges</sub></b> über beide Lampen.",
+  "Vergleiche R<sub>ges</sub> mit R₁ und R₂.",
+  "Schalte eine <b>dritte Lampe</b> parallel und miss erneut. Profis: Prüfe mit der letzten Spalte die Formel 1/R<sub>ges</sub> = 1/R₁ + 1/R₂."],
+ table:{cols:[{k:"a",l:"R₁ in Ω",q:"O",d:1},{k:"b",l:"R₂ in Ω",q:"O",d:1},{k:"g",l:"R<sub>ges</sub> in Ω",q:"O",d:1},{k:"p",l:"Profis: R₁·R₂ : (R₁+R₂) in Ω",calc:r=>r.a!=null&&r.b!=null&&r.a+r.b>0?r.a*r.b/(r.a+r.b):null,d:1}],
+   axes:[{x:"g",y:"p",xl:"R_ges in Ω",yl:"R₁·R₂ : (R₁+R₂) in Ω",n:"Profi-Formel über R_ges",diag:true}]},
+ law:{lhs:"R<sub>ges</sub>",opts:["R₁ + R₂","jeder einzelne Widerstand (R₁ und R₂)","R₁ = R₂ (überall gleich)"],ok:["<",1],
+   near:[{rel:"<",ex:0,msg:"Das stimmt zwar, ist aber zu wenig gesagt. Vergleiche R<sub>ges</sub> mit den einzelnen Widerständen."}],
+   test:r=>r.g!=null&&r.a!=null&&r.b!=null?(r.g<Math.min(r.a,r.b)):null,tl:"R<sub>ges</sub> kleiner als R₁ und R₂"},
+ jd:{qty:["die Anzahl der Lampen"],res:["der Gesamtwiderstand","die Gesamtstromstärke"],
+   slots:["Was passiert mit dem Gesamtwiderstand, wenn du mehr Lampen parallel schaltest?","Und mit der Gesamtstromstärke?"],
+   ok:[{q:"die Anzahl der Lampen",r:["der Gesamtwiderstand"],rel:-1,h:"Jeder neue Zweig ist ein zusätzlicher Weg für den Strom."},
+       {q:"die Anzahl der Lampen",r:["die Gesamtstromstärke"],rel:1,h:"Mehr Wege → mehr Strom insgesamt."}]},
+ qs:[{q:"Zwei gleiche Widerstände von je 60 Ω sind parallel geschaltet. Wie groß ist R<sub>ges</sub>?",o:["120 Ω","60 Ω","30 Ω"],c:2,ex:"Zwei gleiche Wege halbieren den Widerstand: 60 Ω : 2 = 30 Ω."},
+     {q:"Warum misst du in der Parallelschaltung nicht einfach R₁ an den Anschlüssen von L1?",o:["Das Ohmmeter misst dann auch den Weg durch L2 mit – also R<sub>ges</sub>.","Weil L1 dann heiß wird.","Das geht problemlos."],c:0,ex:"Zwischen den Anschlüssen von L1 gibt es zwei Wege: durch L1 und durch L2. Das Ohmmeter sieht beide."},
+     {q:"Warum fließt bei mehr parallelen Lampen ein größerer Gesamtstrom?",o:["Das Netzgerät erhöht dann seine Spannung.","Jede Lampe öffnet einen zusätzlichen Weg – der Gesamtwiderstand sinkt.","Die Lampen erzeugen zusätzlichen Strom."],c:1,ex:"Bei gleicher Spannung und kleinerem Gesamtwiderstand ist der Gesamtstrom größer."}],
+ info:"Jeder Zweig ist ein zusätzlicher Weg für den Strom. Deshalb ist der Gesamtwiderstand <b>kleiner als der kleinste Einzelwiderstand</b>. Aus I<sub>ges</sub> = I₁ + I₂ und überall gleichem U folgt für Profis: <b>1/R<sub>ges</sub> = 1/R₁ + 1/R₂</b>, also R<sub>ges</sub> = R₁ · R₂ : (R₁ + R₂).",
+ merk:"In der <b>Parallelschaltung</b> ist der Gesamtwiderstand <b>kleiner als jeder Einzelwiderstand</b>.<br>Je mehr Zweige, desto kleiner R<sub>ges</sub> und desto größer I<sub>ges</sub>.<br><span class=\"small\">Profis: 1/R<sub>ges</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub></span>"},
+
+{id:"fazit",tab:"Merksätze",title:"Merksätze und Überblick",pre:"empty",summary:true,
+ lead:"Hier findest du alle Gesetze, deine eigenen Sätze und die Merksätze. Die Steckplatte ist leer – du kannst frei experimentieren."},
+{id:"test",tab:"Selbsttest",title:"Selbsttest",pre:"empty",test:true,
+ lead:"Beantworte alle Fragen. Die Auswertung erscheint erst, wenn du jede Frage bearbeitet hast. Nutze die Steckplatte zum Nachprüfen!"}
+];
+const TEST=[
+ {t:"mc",q:"Wie wird ein Amperemeter in einen Stromkreis eingebaut?",o:["In Reihe zum Bauteil","Parallel zum Bauteil","Zwischen Plus- und Minuspol des Netzgeräts"],c:0,ex:"Der zu messende Strom muss durch das Amperemeter fließen."},
+ {t:"mc",q:"Ein Multimeter zeigt „OL“. Was bedeutet das?",o:["Der Messbereich ist zu klein.","Die Batterie ist leer.","Der Stromkreis ist in Ordnung."],c:0,ex:"OL = Overload (Überlauf). Wähle einen größeren Messbereich."},
+ {t:"mc",q:"Ein Amperemeter (mA-Buchse) wird parallel zu einer leuchtenden Lampe geschaltet. Was passiert?",o:["Die Lampe leuchtet heller.","Kurzschluss: Die Lampe geht aus, die Sicherung im Multimeter brennt durch.","Das Amperemeter zeigt die Spannung an."],c:1,ex:"Das Amperemeter hat einen sehr kleinen Widerstand und überbrückt die Lampe."},
+ {t:"num",q:"Reihenschaltung: U<sub>ges</sub> = 12 V, an L1 misst du U₁ = 4,5 V. Wie groß ist U₂?",u:"V",a:7.5,tol:0.05,ex:"U₂ = U<sub>ges</sub> − U₁ = 12 V − 4,5 V = 7,5 V"},
+ {t:"num",q:"Parallelschaltung: I₁ = 0,2 A, I₂ = 0,35 A. Wie groß ist I<sub>ges</sub>?",u:"A",a:0.55,tol:0.005,ex:"I<sub>ges</sub> = I₁ + I₂ = 0,55 A"},
+ {t:"mc",q:"Reihenschaltung zweier verschiedener Lampen: Durch L1 fließen 0,15 A. Wie groß ist die Stromstärke durch L2?",o:["0,075 A","0,30 A","0,15 A"],c:2,ex:"In der Reihenschaltung ist die Stromstärke überall gleich."},
+ {t:"num",q:"R₁ = 20 Ω und R₂ = 40 Ω sind in Reihe geschaltet. Wie groß ist R<sub>ges</sub>?",u:"Ω",a:60,tol:0.5,ex:"R<sub>ges</sub> = R₁ + R₂ = 60 Ω"},
+ {t:"mc",q:"Zwei Lampen mit je 60 Ω (im Betrieb) sind parallel geschaltet. Was gilt für R<sub>ges</sub>?",o:["R<sub>ges</sub> = 120 Ω","R<sub>ges</sub> ist kleiner als 60 Ω.","R<sub>ges</sub> = 60 Ω"],c:1,ex:"Parallel: R<sub>ges</sub> ist kleiner als jeder Einzelwiderstand (hier 30 Ω)."},
+ {t:"mc",q:"Das Ohmmeter zeigt an einer kalten Glühlampe 4 Ω, im Betrieb ergibt U : I = 60 Ω. Warum?",o:["Der heiße Glühfaden hat einen größeren Widerstand.","Das Ohmmeter misst falsch.","Im Betrieb ist der Glühfaden kürzer."],c:0,ex:"Metalle sind Kaltleiter: Je heißer, desto größer der Widerstand."},
+ {t:"num",q:"An einer Lampe liegen 6 V, es fließen 0,3 A. Wie groß ist ihr Widerstand?",u:"Ω",a:20,tol:0.2,ex:"R = U : I = 6 V : 0,3 A = 20 Ω"}
+];
+
+/* ================= Schaltplan und Schaltungsprüfung ================= */
+function schemSVG(kind){
+  const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const lamp=(x,y,v,l)=>`<circle cx="${x}" cy="${y}" r="14" fill="#fff"/>${L(x-10,y-10,x+10,y+10)}${L(x-10,y+10,x+10,y-10)}<text x="${v?x+20:x}" y="${v?y+5:y-20}" ${v?"":'text-anchor="middle"'} font-size="14" font-weight="700" stroke="none" fill="#0f2a4a">${l}</text>`;
+  const meter=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="800" stroke="none" fill="#0f172a">${t}</text>`;
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#0f172a"/>`;
+  let g=`<svg class="chart" viewBox="0 0 360 190" role="img" aria-label="Schaltplan"><rect width="360" height="190" fill="#fff"/><g stroke="#0f172a" stroke-width="2.5" fill="none">`;
+  // Netzgerät (Gleichspannungsquelle) und Schalter
+  g+=L(40,30,40,88)+L(22,88,58,88)+`<line x1="31" y1="100" x2="49" y2="100" stroke-width="7"/>`+L(40,100,40,160);
+  g+=`<text x="64" y="86" font-size="15" font-weight="800" stroke="none" fill="#dc2626">+</text><text x="64" y="112" font-size="17" font-weight="800" stroke="none" fill="#2563eb">−</text>`;
+  g+=L(40,30,105,30)+dot(105,30)+L(105,30,140,16)+dot(143,30)+`<text x="124" y="52" text-anchor="middle" font-size="12" stroke="none" fill="#475569">Schalter</text>`;
+  if(kind==="simple"||kind==="meters"){const x=kind==="meters"?250:300;
+    g+=L(143,30,x,30)+L(x,30,x,81)+lamp(x,95,true,"L1")+L(x,109,x,160);
+    if(kind==="meters"){g+=dot(x,55)+dot(x,135)+L(x,55,320,55)+L(320,55,320,82)+meter(320,95,"V")+L(320,108,320,135)+L(320,135,x,135);
+      g+=L(x,160,163,160)+meter(150,160,"A")+L(137,160,40,160);}
+    else g+=L(x,160,40,160);}
+  else if(kind==="series"){g+=L(143,30,300,30)+L(300,30,300,81)+lamp(300,95,true,"L1")+L(300,109,300,160)+L(300,160,184,160)+lamp(170,160,false,"L2")+L(156,160,40,160);}
+  else{g+=L(143,30,300,30)+dot(210,30)+dot(210,160)+L(210,30,210,81)+lamp(210,95,true,"L1")+L(210,109,210,160)+L(300,30,300,81)+lamp(300,95,true,"L2")+L(300,109,300,160)+L(300,160,40,160);}
+  g+=`</g><text x="8" y="182" font-size="11.5" fill="#475569">Netzgerät</text></svg>`;
+  return g;
+}
+const BUILD_NAME={simple:"einfacher Stromkreis",series:"Reihenschaltung",parallel:"Parallelschaltung"};
+function checkCircuit(){
+  const fb=$("#chkFb"),kind=cur.build,c=circ,ok=t=>{fb.className="fb ok";fb.innerHTML="✓ "+t;LS.set("built."+cur.id,true);},no=t=>{fb.className="fb no";fb.innerHTML=t;};
+  const lamps=c.parts.filter(p=>PT[p.t].lamp&&!p.burnt);
+  if(!lamps.length)return no("Auf der Steckplatte steckt noch keine Lampe.");
+  if(!plugged("j:ps+")||!plugged("j:ps-"))return no("Verbinde die Buchsen <b>+</b> und <b>−</b> des Netzgeräts mit deiner Schaltung (Buchse antippen, dann Steckpunkt).");
+  if(!c.ps.on||c.ps.U<1)return no("Schalte das Netzgerät ein und stelle eine Spannung ein (z. B. 6 V). Dann prüfe noch einmal.");
+  if(rt.cc)return no("Kurzschluss! Es gibt einen Weg vom Plus- zum Minuspol, der an keiner Lampe vorbeiführt. Suche die Leitung, die die Lampe(n) überbrückt.");
+  const sw=c.parts.filter(p=>p.t==="S");
+  const lit=lamps.filter(p=>rt.L[p.id]&&Math.abs(rt.L[p.id].i)>0.005);
+  if(!lit.length)return no(sw.some(p=>!p.on)?"Es leuchtet keine Lampe. Ist der Schalter geschlossen?":"Es leuchtet keine Lampe – der Stromkreis ist irgendwo unterbrochen. Verfolge den Weg vom Pluspol über die Lampe zum Minuspol.");
+  if(!sw.length)return no("Es fehlt noch ein <b>Schalter</b> (⏻) im Stromkreis.");
+  const U=rt.psU,I=rt.psI,need=kind==="simple"?1:2;
+  if(lit.length<need)return no(`Es leuchtet nur ${lit.length===1?"eine Lampe":lit.length+" Lampen"}. Für die ${BUILD_NAME[kind]} brauchst du zwei leuchtende Lampen. Ist eine Lampe kurzgeschlossen oder nicht im Stromkreis?`);
+  if(lamps.length>lit.length&&kind!=="simple")return no("Eine Lampe steckt auf der Platte, leuchtet aber nicht. Ist sie überbrückt oder hängt sie in der Luft?");
+  const Li=lit.map(p=>rt.L[p.id]);
+  if(kind==="series"){
+    const same=Li.every(l=>Math.abs(Math.abs(l.i)-Math.abs(Li[0].i))<0.02*Math.abs(Li[0].i)+1e-4),sumU=Li.reduce((a,l)=>a+Math.abs(l.u),0);
+    if(!same||sumU<0.9*U||sumU>1.1*U+0.1||Li.some(l=>Math.abs(l.u)>0.85*U))return no("Das ist noch keine Reihenschaltung: Bei einer Reihenschaltung gibt es nur <b>einen</b> Weg, und der führt nacheinander durch L1 und L2.");}
+  if(kind==="parallel"){
+    const full=Li.every(l=>Math.abs(l.u)>0.9*U);
+    if(!full)return no("Das ist noch keine Parallelschaltung: Jede Lampe braucht ihren <b>eigenen Zweig</b> zwischen Plus- und Minusleitung – der Strom darf nicht erst durch die andere Lampe müssen.");}
+  if(cur.schem==="meters"){
+    const v=[0,1].find(k=>{const r=reading(k);return r.q==="V"&&r.val!=null&&Math.abs(r.val)>0.8*Math.abs(Li[0].u)&&Math.abs(r.val)<1.1*Math.abs(Li[0].u)+0.05;});
+    const a=[0,1].find(k=>{const r=reading(k);return r.q==="A"&&r.val!=null&&Math.abs(Math.abs(r.val)-Math.abs(Li[0].i))<0.03*Math.abs(Li[0].i)+0.0005;});
+    if(v==null)return no("Die Lampe leuchtet. Jetzt fehlt noch ein <b>Voltmeter parallel</b> zur Lampe, das die Lampenspannung anzeigt (Drehschalter auf V⎓, Kabel in VΩ und COM).");
+    if(a==null)return no("Die Lampe leuchtet und das Voltmeter misst. Jetzt fehlt noch ein <b>Amperemeter in Reihe</b>, das den Lampenstrom anzeigt (Drehschalter auf A⎓, Kabel in mA und COM).");
+    return ok(`Richtig aufgebaut! Multimeter ${v+1} misst die Spannung, Multimeter ${a+1} die Stromstärke.`);}
+  ok(kind==="simple"?"Dein Stromkreis ist geschlossen und die Lampe leuchtet.":kind==="series"?"Richtig: L1 und L2 liegen hintereinander auf einem Weg – eine Reihenschaltung.":"Richtig: L1 und L2 haben je einen eigenen Zweig – eine Parallelschaltung.");
+}
+function copySrc(){const i=STATIONS.indexOf(cur);for(let j=i-1;j>=0;j--){const s=STATIONS[j];if(s.build===cur.build&&s.schem!=="meters"){const c=LS.get("circ2."+s.id,null);if(c&&c.parts&&c.parts.some(p=>PT[p.t].lamp))return s;}}return null;}
+function schemHTML(){
+  if(!cur.schem)return"";const src=copySrc(),b=LS.get("built."+cur.id,false);
+  return`<div class="card"><h3>Schaltplan zum Aufbauen</h3>${schemSVG(cur.schem)}<p class="small" style="margin:4px 0 8px">Stecke diese Schaltung selbst auf die Steckplatte. Wo genau du die Bausteine hinsteckst, ist egal – wichtig ist, dass die Verbindungen wie im Schaltplan sind.</p>
+  <div class="btns"><button class="btn primary" data-act="chk">Schaltung prüfen</button>${src?`<button class="btn" data-act="copy:${src.id}">Meine Schaltung aus ${src.tab.split(" ")[0]} übernehmen</button>`:""}</div><div class="fb ${b?"ok":""}" id="chkFb">${b?"✓ Diese Schaltung hast du schon einmal richtig aufgebaut.":""}</div>
+  <details><summary>Hilfe: Ich komme nicht weiter</summary><p class="small">Versuche es zuerst selbst! Wenn es gar nicht klappt, kannst du eine fertige Musterschaltung einsetzen. Deine eigene Schaltung auf dieser Station wird dabei ersetzt.</p><button class="btn" data-act="restore">Musterschaltung einsetzen</button></details></div>`;
+}
+
+/* ================= Modell: Elektronenfluss =================
+   Ströme in idealen Leitern (Leitungsbausteine, geschlossene Schalter, Kabel) werden nachträglich
+   bestimmt: Innerhalb jeder leitend verbundenen Gruppe wird die Stromverteilung mit gleichen
+   (sehr kleinen) Widerständen berechnet. Elektronen bewegen sich entgegen der technischen Stromrichtung.
+   Geschwindigkeit in der Darstellung: v = 0,5 · √(I / 0,1 A) Einheiten pro Sekunde (stark verlangsamt). */
+let modelOn=LS.get("model",false);
+const FLOW={paths:[],pts:null,geo:null,cnt:0,edgeI:{},cabI:[],mm:[{mA:0,A10:0},{mA:0,A10:0}]};
+function computeFlows(){
+  const c=circ,V=rt.V,inj=new Float64Array(NN),edges=[];
+  c.parts.forEach(p=>{if(p.burnt)return;const[a,b]=edgeNodes(p.e),T=PT[p.t];
+    if(p.t==="W"||(p.t==="S"&&p.on))edges.push({a,b,k:"p",id:p.id});
+    else if(rt.L[p.id]){const I=rt.L[p.id].i;inj[a]-=I;inj[b]+=I;}});
+  c.cables.forEach((k,i)=>edges.push({a:endId(k.a),b:endId(k.b),k:"c",id:i}));
+  if(c.ps.on){inj[JI["ps+"]]+=rt.psI;inj[JI["ps-"]]-=rt.psI;}
+  [0,1].forEach(m=>{const v=j=>V[JI[`m${m}:${j}`]],M=c.mm[m];
+    const ia=M.fuse?(v("mA")-v("COM"))/RSH.mA:0,ib=(v("10A")-v("COM"))/RSH.A10;FLOW.mm[m]={mA:ia,A10:ib};
+    inj[JI[`m${m}:mA`]]-=ia;inj[JI[`m${m}:COM`]]+=ia;inj[JI[`m${m}:10A`]]-=ib;inj[JI[`m${m}:COM`]]+=ib;});
+  // Gruppen aus idealen Leitern
+  const par=new Int32Array(NN);for(let i=0;i<NN;i++)par[i]=i;const f=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  edges.forEach(e=>{const x=f(e.a),y=f(e.b);if(x!==y)par[x]=y;});
+  const groups={};edges.forEach(e=>{const r=f(e.a);(groups[r]=groups[r]||[]).push(e);});
+  FLOW.edgeI={};FLOW.cabI=[];
+  Object.values(groups).forEach(es=>{
+    const ids=[];const ix={};es.forEach(e=>[e.a,e.b].forEach(n=>{if(ix[n]==null){ix[n]=ids.length;ids.push(n);}}));
+    const n=ids.length,A=new Float64Array(n*n),b=new Float64Array(n);
+    es.forEach(e=>{const i=ix[e.a],j=ix[e.b];if(i===j)return;A[i*n+i]++;A[j*n+j]++;A[i*n+j]--;A[j*n+i]--;});
+    ids.forEach((id,i)=>b[i]=inj[id]);
+    for(let j=0;j<n;j++)A[j]=0;A[0]=1;b[0]=0;
+    const phi=gauss(A,b,n);
+    es.forEach(e=>{const I=e.a===e.b?0:phi[ix[e.a]]-phi[ix[e.b]];if(e.k==="p")FLOW.edgeI[e.id]=I;else FLOW.cabI[e.id]=I;});
+  });
+}
+/* ---------- Bahnen für die Elektronen ---------- */
+function polyLen(pts){const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+pts[i].distanceTo(pts[i-1]));return L;}
+function addPath(pts,getI){const L=polyLen(pts),len=L[L.length-1];if(len<1e-3)return;const n=Math.max(2,Math.round(len/0.12));
+  FLOW.paths.push({pts,L,len,getI,s:Array.from({length:n},(_,i)=>i*len/n)});}
+function nodeP(id,dy){const[x,z]=nodeXZ(id);return V3(x,nodeTopY(id)+(dy||0.03),z);}
+function buildFlowPaths(cableCurves){
+  FLOW.paths=[];if(!ok3d)return;
+  circ.parts.forEach(p=>{if(p.burnt)return;const[a,b]=edgeNodes(p.e),A=nodeP(a),B=nodeP(b),T=PT[p.t];let pts=[A,B];
+    if(T.lamp){const m=A.clone().add(B).multiplyScalar(0.5);m.y=BTOP+PH+0.15;pts=[A,m,B];}
+    else if(T.R){const m=A.clone().add(B).multiplyScalar(0.5);m.y=BTOP+PH+0.08;pts=[A,m,B];}
+    addPath(pts,T.lamp||T.R?()=>rt.L[p.id]?rt.L[p.id].i:0:()=>p.t==="S"&&!p.on?0:(FLOW.edgeI[p.id]||0));});
+  cableCurves.forEach((cv,i)=>addPath(cv,()=>FLOW.cabI[i]||0));
+  const jp=k=>{const{p,n}=jackPose(k);return p.clone().addScaledVector(n,0.03);};
+  [0,1].forEach(m=>{const C=jp(`m${m}:COM`);
+    [["mA","mA"],["10A","A10"]].forEach(([j,key])=>{const P=jp(`m${m}:${j}`),mid=P.clone().add(C).multiplyScalar(0.5);mid.y+=0.12;addPath([P,mid,C],()=>FLOW.mm[m][key]);});
+    const VO=jp(`m${m}:VO`),mid=VO.clone().add(C).multiplyScalar(0.5);mid.y-=0.1;addPath([VO,mid,C],()=>(rt.V[JI[`m${m}:VO`]]-rt.V[JI[`m${m}:COM`]])*GIN);});
+  const P=jp("ps+"),M=jp("ps-");addPath([M,M.clone().add(V3(0,0.28,0)),P.clone().add(V3(0,0.28,0)),P],()=>circ.ps.on?rt.psI:0);
+  const total=FLOW.paths.reduce((a,q)=>a+q.s.length,0);
+  if(!FLOW.pts||FLOW.cnt<total){
+    if(FLOW.pts){scene.remove(FLOW.pts);FLOW.geo.dispose();}
+    FLOW.cnt=Math.max(total+100,400);FLOW.geo=new THREE.BufferGeometry();
+    FLOW.geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(FLOW.cnt*3),3));
+    FLOW.geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(FLOW.cnt*3),3));
+    FLOW.pts=new THREE.Points(FLOW.geo,new THREE.PointsMaterial({size:0.11,map:eTex(),vertexColors:true,transparent:true,depthTest:false,depthWrite:false,alphaTest:0.1}));
+    FLOW.pts.renderOrder=10;FLOW.pts.frustumCulled=false;scene.add(FLOW.pts);}
+  FLOW.pts.visible=modelOn;
+}
+let eT=null;
+function eTex(){if(eT)return eT;const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");
+  x.fillStyle="#ffffff";x.beginPath();x.arc(32,32,29,0,7);x.fill();   // wird mit der Punktfarbe eingefärbt
+  x.strokeStyle="#ffffff";x.globalAlpha=1;x.lineWidth=8;x.strokeStyle="#000000";x.beginPath();x.moveTo(17,32);x.lineTo(47,32);x.stroke();
+  eT=new THREE.CanvasTexture(c);return eT;}
+const eSpeed=I=>{const a=Math.abs(I);return a<2e-4?0:Math.min(3,0.5*Math.sqrt(a/0.1));};
+function flowStep(dt){
+  if(!FLOW.pts)return;FLOW.pts.visible=modelOn;if(!modelOn)return;
+  computeFlows();
+  const pos=FLOW.geo.attributes.position.array,col=FLOW.geo.attributes.color.array;let k=0;
+  FLOW.paths.forEach(P=>{const I=P.getI(),v=-Math.sign(I)*eSpeed(I),hot=Math.abs(I)>0.5;
+    const cr=hot?0.98:0.15,cg=hot?0.45:0.39,cb=hot?0.09:0.92;
+    for(let i=0;i<P.s.length;i++){let s=(P.s[i]+v*dt)%P.len;if(s<0)s+=P.len;P.s[i]=s;
+      let j=1;while(j<P.L.length-1&&P.L[j]<s)j++;const a=P.pts[j-1],b=P.pts[j],t=(s-P.L[j-1])/Math.max(1e-6,P.L[j]-P.L[j-1]);
+      pos[k*3]=a.x+(b.x-a.x)*t;pos[k*3+1]=a.y+(b.y-a.y)*t;pos[k*3+2]=a.z+(b.z-a.z)*t;col[k*3]=cr;col[k*3+1]=cg;col[k*3+2]=cb;k++;}});
+  for(let i=k;i<FLOW.cnt;i++){pos[i*3+1]=-100;}
+  FLOW.geo.attributes.position.needsUpdate=true;FLOW.geo.attributes.color.needsUpdate=true;FLOW.geo.setDrawRange(0,k);
+}
+function setModel(on){modelOn=on;LS.set("model",on);if(FLOW.pts)FLOW.pts.visible=on;
+  const t=$("#modelToggle");if(t){t.classList.toggle("on",on);t.setAttribute("aria-pressed",on);t.textContent=on?"🔬 Modell: an":"🔬 Modell";}
+  const mb=$("#mBtn");if(mb){mb.classList.toggle("on",on);mb.textContent=on?"Modell ausblenden":"🔬 Modell einschalten";}}
+const MODEL_CARD=`<div class="card model"><h3>🔬 Modell: Elektronenfluss</h3><div class="btns"><button class="btn" id="mBtn" data-act="model">🔬 Modell einschalten</button></div>
+ <p style="margin:0 0 6px">Die Punkte <span class="dot" style="background:#2563eb">−</span> sind <b>Elektronen</b> in den Leitern, Kabeln und Geräten. Sie bewegen sich vom <b>Minuspol</b> durch den Stromkreis zum <b>Pluspol</b>. Je schneller sie sind, desto größer ist die Stromstärke.</p>
+ <div class="lbl-s">Daran erkennst du, ob deine Schaltung stimmt:</div><ul class="tips">
+ <li><b>Kurzschluss:</b> Elektronen rasen <span style="color:#ea580c;font-weight:700">orange</span> auf einem Weg ohne Lampe vom Minus- zum Pluspol.</li>
+ <li><b>Amperemeter richtig (in Reihe):</b> Alle Elektronen des Zweigs fließen <b>durch</b> das Messgerät – zwischen den Buchsen mA (bzw. 10A) und COM.</li>
+ <li><b>Voltmeter richtig (parallel):</b> Durch das Voltmeter fließen (fast) keine Elektronen – an der Lampe ändert sich nichts.</li>
+ <li><b>Unterbrochen:</b> Bewegt sich nichts, ist der Stromkreis offen.</li></ul>
+ <p class="small" style="margin:0">Modell: Die Elektronen sind stark vergrößert und viel zu langsam bzw. schnell dargestellt. In Wirklichkeit driften sie nur Bruchteile von Millimetern pro Sekunde – trotzdem leuchtet die Lampe sofort, weil alle Elektronen im Leiter gleichzeitig loslaufen.</p></div>`;
+
+/* ================= Werkzeuge und Interaktion ================= */
+let cur=null,curIdx=0,tool="hand";
+const TOOLS=[["hand","✋","Bedienen"],["W","➖","Leitung"],["S","⏻","Schalter"],["LA","💡","Lampe A"],["LB","💡","Lampe B"],["R47","▭","47 Ω"],["R100","▭","100 Ω"],["del","🗑","Entfernen"]];
+function buildPal(){$("#pal").innerHTML=TOOLS.map(t=>`<button data-tool="${t[0]}" class="${t[0]===tool?"on":""} ${t[0]==="del"?"del":""}"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("");}
+$("#pal").addEventListener("click",ev=>{const b=ev.target.closest("[data-tool]");if(!b)return;tool=b.dataset.tool;buildPal();
+  if(pend){pend=null;updPendMark();}
+  toast(tool==="hand"?"✋ Bedienen: Schalter antippen, Bausteine ziehen, Buchsen antippen für Kabel.":tool==="del"?"🗑 Entfernen: Tippe auf einen Baustein oder ein Kabel.":`${PT[tool].n}: Tippe auf die Steckplatte zwischen zwei Steckpunkte.`);});
+let toastT=null;
+function toast(t,warn){const el=$("#toast");el.textContent=t;el.className="show"+(warn?" warn":"");clearTimeout(toastT);toastT=setTimeout(()=>{el.className=warn?"warn":"";},warn?6500:3800);setMsg(t);}
+function setMsg(t){const m=$("#msg");if(m)m.textContent=t;}
+let saveT=null;function saveLazy(){clearTimeout(saveT);saveT=setTimeout(saveCirc,400);}
+function setU(v){circ.ps.U=clamp(Math.round(v*10)/10,0,PS.Umax);saveLazy();}
+function dialName(i){const D=DIAL[i];if(D.k==="off")return"ausgeschaltet (OFF)";
+  if(D.k==="V")return`Spannung V⎓, Messbereich bis ${D.r} V`;
+  if(D.k==="A")return`Stromstärke A⎓, Messbereich bis ${D.r===10?"10 A":D.r*1000+" mA"} (Buchse ${D.jack})`;
+  return`Widerstand Ω, Messbereich bis ${D.r>=1000?D.r/1000+" kΩ":D.r+" Ω"}`;}
+function setDial(k,i){const M=circ.mm[k];if(M.dial===i)return;M.dial=i;saveLazy();toast(`Multimeter ${k+1}: ${dialName(i)}`);}
+function place(t,e){const pre=PT[t].pre;circ.parts.push({id:circ.nextId++,t,e,n:pre?nextNum(pre):0,on:t==="S"?true:undefined,burnt:false});changed();
+  const p=circ.parts[circ.parts.length-1];toast(`${PT[t].n}${pre?" "+pre+p.n:""} eingesetzt.`);}
+function movePart(id,e){const p=circ.parts.find(q=>q.id===id);if(!p||p.e===e)return;if(partAt(e)){toast("Dort steckt schon ein Baustein.");return;}p.e=e;changed();toast(`${PT[p.t].n} verschoben.`);}
+function addCable(a,b){
+  if(a===b){pend=null;updPendMark();toast("Kabel abgebrochen.");return;}
+  if(a[0]==="n"&&b[0]==="n"&&a===b)return;
+  const nodeEnd=[a,b].find(e=>e[0]==="n");
+  if(nodeEnd&&circ.cables.filter(c=>c.a===nodeEnd||c.b===nodeEnd).length>=3){toast("An diesem Steckpunkt stecken schon drei Kabel.");return;}
+  circ.cables.push({a,b});pend=null;changed();toast(`Kabel verbindet ${endName(a)} mit ${endName(b)}.`);}
+function jackTap(end){
+  if(pend){if(pend===end){pend=null;updPendMark();toast("Kabel abgebrochen.");return;}
+    if(plugged(end)){toast("In dieser Buchse steckt schon ein Kabel.");return;}addCable(pend,end);return;}
+  if(plugged(end)){circ.cables=circ.cables.filter(c=>c.a!==end&&c.b!==end);changed();toast(`Kabel aus ${endName(end)} abgezogen.`);return;}
+  pend=end;updPendMark();toast(`Kabel in ${endName(end)} gesteckt – tippe jetzt auf einen Steckpunkt der Steckplatte (oder eine andere Buchse).`);}
+function tapAct(h,bp){
+  if(!circ)return;
+  if(!h){if(pend){pend=null;updPendMark();toast("Kabel abgebrochen.");}return;}
+  const a=h.act;
+  if(a==="knob"){toast("Drehknopf: mit dem Finger nach rechts oder oben ziehen = mehr Spannung.");return;}
+  if(a==="pwr"){circ.ps.on=!circ.ps.on;saveCirc();toast(circ.ps.on?"Netzgerät eingeschaltet.":"Netzgerät ausgeschaltet.");return;}
+  if(a.startsWith("dial:")){const k=+a.slice(5),loc=DEV.mm[k].dial.worldToLocal(h.pt.clone());setDial(k,(circ.mm[k].dial+(loc.x>=0?1:9))%10);return;}
+  if(a.startsWith("jack:")){jackTap("j:"+a.slice(5));return;}
+  if(a.startsWith("cable:")){const i=+a.slice(6);
+    if(tool==="del"){circ.cables.splice(i,1);changed();toast("Kabel entfernt.");}
+    else if(pend){const n=nearestNode(bp||h.pt);if(n&&n.d<0.6)addCable(pend,"n:"+n.id);}
+    else toast("Kabel entfernen: Werkzeug 🗑 wählen oder die Buchse am Gerät antippen.");return;}
+  if(a.startsWith("part:")||a==="board"){
+    const pt=bp||h.pt;
+    if(pend){const n=nearestNode(pt);if(n&&n.d<0.6)addCable(pend,"n:"+n.id);else toast("Tippe genauer auf einen Steckpunkt.");return;}
+    const p=a==="board"?null:circ.parts.find(q=>q.id===+a.slice(5));
+    if(tool==="del"){if(p){circ.parts=circ.parts.filter(q=>q!==p);changed();toast(`${PT[p.t].n}${PT[p.t].pre?" "+PT[p.t].pre+p.n:""} entfernt.`);}return;}
+    if(tool==="hand"){
+      if(p&&p.t==="S"){p.on=!p.on;changed();toast(p.on?"Schalter geschlossen.":"Schalter geöffnet.");return;}
+      if(p&&p.burnt){p.burnt=false;rt.T[p.id]=T0;changed();toast(`Lampe ${PT[p.t].pre}${p.n} ersetzt.`);return;}
+      if(p){toast("Ziehe den Baustein, um ihn zu verschieben. Mit 🗑 entfernst du ihn.");return;}
+      const n=nearestNode(pt);if(n&&n.d<0.3){pend="n:"+n.id;updPendMark();toast("Kabel am Steckpunkt angesetzt – tippe jetzt auf eine Buchse oder einen anderen Steckpunkt.");}
+      return;}
+    // Baustein setzen
+    const E=nearestEdge(pt);if(!E){toast("Tippe zwischen zwei Steckpunkte der Steckplatte.");return;}
+    if(partAt(E.e)){toast("Dort steckt schon ein Baustein. Entferne ihn zuerst mit 🗑.");return;}
+    place(tool,E.e);}
+}
+/* ================= Bedienfeld ================= */
+function controlsHTML(){
+  if(!circ)return"";let h=`<h3>Steckplatte und Geräte</h3><div class="btns"><button class="btn" data-act="clearboard">Steckplatte leeren</button><button class="btn" data-act="unplug">Messgeräte abstecken</button></div>`;
+  const fx=[0,1].filter(k=>!circ.mm[k].fuse),bl=circ.parts.filter(p=>p.burnt);
+  if(fx.length||bl.length)h+=`<div class="btns">${fx.map(k=>`<button class="btn primary" data-act="fuse:${k}">🔧 Sicherung in Multimeter ${k+1} wechseln</button>`).join("")}${bl.length?`<button class="btn primary" data-act="lampfix">💡 Durchgebrannte Lampen ersetzen</button>`:""}</div>`;
+  h+=`<div class="msg" id="msg">&nbsp;</div>`;return h;}
+function refreshControls(){const c=$("#ctrl");if(c)c.innerHTML=controlsHTML();}
+function buildPanel(){
+  const cfg=cur;let h=`<h2>${cfg.title}</h2><p class="lead">${cfg.lead}</p>`;
+  if(cfg.real)h+=`<div class="card real"><h3>Bezug zum Unterricht</h3><p style="margin:0">${cfg.real}</p></div>`;
+  if(cfg.html)h+=cfg.html;
+  if(cfg.summary)h+=summaryHTML();
+  if(cfg.test)h+=`<div class="card" id="testBox"></div>`;
+  h+=schemHTML();
+  if(cfg.schem||cfg.summary)h+=MODEL_CARD;
+  if(cfg.steps)h+=`<div class="card"><h3>Versuchsanleitung</h3><ol class="steps">${cfg.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+  h+=`<div class="card" id="ctrl">${controlsHTML()}</div>`;
+  if(cfg.table)h+=`<div class="card"><h3>Messtabelle</h3><p class="small" style="margin:0 0 6px">Mit <b>⇩ MM1</b> / <b>⇩ MM2</b> übernimmst du die Anzeige des Multimeters in die nächste freie Zelle der Spalte. Du kannst Werte auch selbst eintippen.</p><div class="btns"><button class="btn" data-act="addrow">+ Neue Zeile</button><button class="btn danger" data-act="clearrows">Tabelle leeren</button></div><div id="tbl"></div></div>`;
+  if(cfg.law)h+=`<div class="card law-c"><h3>Gesetz formulieren</h3>${lawHTML(cfg)}</div>`;
+  if(cfg.jd)h+=`<div class="card"><h3>Je-desto-Sätze bilden</h3><p class="small" style="margin-top:0">Nutze deine Messwerte. Welche Größe hast du verändert, welche hat sich dadurch geändert?</p>${cfg.jd.slots.map((p,ji)=>jdHTML(cfg,p,ji)).join("")}</div>`;
+  if(cfg.qs)h+=`<div class="card"><h3>Beobachten und erklären</h3>${cfg.qs.map((q,qi)=>`<div class="q" data-qi="${qi}"><p>${qi+1}. ${q.q}</p>${q.o.map((o,oi)=>`<button class="opt" data-act="ans:${qi}:${oi}">${o}</button>`).join("")}<div class="fb"></div></div>`).join("")}</div>`;
+  if(cfg.info||cfg.merk)h+=`<div class="card">${cfg.info?`<details><summary>Erklärung (erst nach dem Versuch öffnen)</summary><p>${cfg.info}</p></details>`:""}${cfg.merk&&!cfg.summary?`<details><summary>Merksatz</summary><div class="merk">${cfg.merk}</div></details>`:""}</div>`;
+  h+=`<div class="card"><h3>Meine Notizen</h3><textarea id="notes" placeholder="Beobachtungen, Fehler, die du ausprobiert hast, Fragen …">${esc(LS.get("notes."+cfg.id,""))}</textarea></div>`;
+  if(cfg.summary)h+=`<div class="card"><h3>Daten</h3><p class="small">Alle Tabellen, Antworten, Schaltungen und Notizen sind nur auf diesem Gerät im Browser gespeichert.</p><button class="btn danger" data-act="wipe">Alle meine Daten löschen</button></div>`;
+  panel.innerHTML=h+(window.LEGAL_LINKS||"");
+  if(cfg.table)renderTable();
+  if(cfg.test)renderTest();
+  restoreAnswers();setModel(modelOn);
+  const ta=$("#notes");if(ta)ta.addEventListener("input",()=>LS.set("notes."+cfg.id,ta.value));
+}
+/* ---------- Messtabelle ---------- */
+function rowsOf(id){return LS.get("rows."+id,[]);}
+function fmtCell(v,d){return v==null||!isFinite(v)?"":fmt(v,d);}
+function renderTable(){
+  const T=cur.table,rows=rowsOf(cur.id),el=$("#tbl");
+  let h=`<div style="overflow-x:auto"><table><thead><tr><th>Nr.</th>${T.cols.map(c=>`<th>${c.l}${c.q?`<div class="fill"><button data-act="fill:${c.k}:0">⇩ MM1</button><button data-act="fill:${c.k}:1">⇩ MM2</button></div>`:""}</th>`).join("")}<th></th></tr></thead><tbody>`;
+  if(!rows.length)h+=`<tr><td colspan="${T.cols.length+2}" class="small">Noch keine Messwerte.</td></tr>`;
+  rows.forEach((r,i)=>{h+=`<tr><td>${i+1}</td>${T.cols.map(c=>c.calc?`<td class="calc">${fmtCell(c.calc(r),c.d)}</td>`:`<td><input class="cell" inputmode="decimal" data-r="${i}" data-k="${c.k}" value="${fmtCell(r[c.k],c.d)}"></td>`).join("")}<td><button class="x" data-act="delrow:${i}" aria-label="Zeile löschen">×</button></td></tr>`;});
+  h+=`</tbody></table></div>`;
+  const ai=clamp(LS.get("axis."+cur.id,0)|0,0,T.axes.length-1),A=T.axes[ai];
+  const pts=rows.map(r=>({x:val(r,A.x),y:val(r,A.y)})).filter(p=>p.x!=null&&p.y!=null);
+  if(pts.length){if(T.axes.length>1)h+=`<div class="seg axis">${T.axes.map((a,k)=>`<button class="btn ${k===ai?"on":""}" data-act="axis:${k}">${a.n}</button>`).join("")}</div>`;
+    h+=chartSVG(pts,A);if(A.diag)h+=`<p class="small" style="margin:4px 0 0">Die gestrichelte Linie zeigt, wo beide Werte gleich groß sind.</p>`;}
+  el.innerHTML=h;
+}
+function val(r,k){const c=cur.table.cols.find(q=>q.k===k);if(!c)return null;const v=c.calc?c.calc(r):r[k];return v==null||!isFinite(v)?null:v;}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,2,2.5,5,10])if(m*p>=v-1e-12)return m*p;return 10*p;}
+function decFor(m){return m<0.05?3:m<0.5?2:m<5?1:0;}
+function chartSVG(pts,A){
+  const Wd=360,Hd=250,L=54,B=42,Rr=12,Tt=12;
+  let xm=niceMax(Math.max(...pts.map(p=>p.x),0)*1.05),ym=niceMax(Math.max(...pts.map(p=>p.y),0)*1.05);
+  if(A.diag){xm=ym=Math.max(xm,ym);}
+  const X=v=>L+(Wd-L-Rr)*v/xm,Y=v=>Hd-B-(Hd-B-Tt)*v/ym,dx=decFor(xm/5),dy=decFor(ym/5);
+  let g=`<svg class="chart" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="${esc(A.yl)} über ${esc(A.xl)}"><rect width="${Wd}" height="${Hd}" fill="#fff"/>`;
+  for(let k=0;k<=5;k++){const xv=xm*k/5,yv=ym*k/5;
+    g+=`<line x1="${X(xv)}" y1="${Tt}" x2="${X(xv)}" y2="${Hd-B}" stroke="#eef2f7"/><line x1="${L}" y1="${Y(yv)}" x2="${Wd-Rr}" y2="${Y(yv)}" stroke="#eef2f7"/>`;
+    g+=`<text x="${X(xv)}" y="${Hd-B+16}" font-size="11" text-anchor="middle" fill="#475569">${fmt(xv,dx)}</text><text x="${L-6}" y="${Y(yv)+4}" font-size="11" text-anchor="end" fill="#475569">${fmt(yv,dy)}</text>`;}
+  g+=`<line x1="${L}" y1="${Hd-B}" x2="${Wd-Rr}" y2="${Hd-B}" stroke="#334155" stroke-width="1.5"/><line x1="${L}" y1="${Tt}" x2="${L}" y2="${Hd-B}" stroke="#334155" stroke-width="1.5"/>`;
+  if(A.diag)g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(xm)}" y2="${Y(xm)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  g+=`<text x="${(L+Wd-Rr)/2}" y="${Hd-6}" font-size="12.5" text-anchor="middle" fill="#0f172a" font-weight="600">${esc(A.xl)}</text><text transform="translate(13,${(Tt+Hd-B)/2}) rotate(-90)" font-size="12.5" text-anchor="middle" fill="#0f172a" font-weight="600">${esc(A.yl)}</text>`;
+  pts.forEach(p=>{if(p.x<0||p.y<0)return;g+=`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="5" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>`;});
+  return g+"</svg>";
+}
+function fillFrom(k,mi){
+  const col=cur.table.cols.find(c=>c.k===k),r=reading(mi),M=`Multimeter ${mi+1}`;
+  if(r.q==null){toast(`${M} ist ausgeschaltet. Stelle am Drehschalter eine Messgröße ein.`);return;}
+  if(r.q!==col.q){toast(`${M} misst gerade ${QN[r.q]==="Spannung"?"eine Spannung":QN[r.q]==="Stromstärke"?"eine Stromstärke":"einen Widerstand"}. Für diese Spalte brauchst du ${col.q==="V"?"eine Spannung (V⎓)":col.q==="A"?"eine Stromstärke (A⎓)":"einen Widerstand (Ω)"}.`);return;}
+  if(r.ol){toast(`${M} zeigt OL – wähle einen größeren Messbereich.`);return;}
+  if(r.q==="O"&&rt.ohmLive[mi]){toast("Im Stromkreis liegt Spannung an – der Widerstandswert ist so nicht brauchbar. Schalte zuerst das Netzgerät aus.",true);return;}
+  const rows=rowsOf(cur.id);let i=rows.findIndex(x=>x[k]==null);if(i<0){rows.push({});i=rows.length-1;}
+  rows[i][k]=r.val;LS.set("rows."+cur.id,rows);renderTable();setMsg(`Zeile ${i+1}: ${r.txt} ${r.unit} von ${M} übernommen.`);
+}
+/* ---------- Gesetz, Je-desto, Quiz ---------- */
+function lawHTML(cfg){const L=cfg.law,s=LS.get("law."+cfg.id,null);
+  const sel=(p,opts,v)=>`<select data-p="${p}"><option value="">…</option>${opts.map((o,i)=>`<option value="${i}" ${v!=null&&+v===i?"selected":""}>${o}</option>`).join("")}</select>`;
+  return`<p class="prompt">Wähle so, dass das Gesetz zu deinen Messungen passt.</p><div class="law" id="lawBox"><span class="lhs">${L.lhs}</span> ${sel("rel",REL,s&&s.rel)} ${sel("ex",L.opts,s&&s.ex)} <button class="btn" data-act="law" style="margin-left:4px">Prüfen</button><div class="fb ${s&&s.ok?"ok":""}">${s&&s.ok?s.fb:""}</div></div>`;}
+function checkLaw(){
+  const L=cur.law,box=$("#lawBox"),fb=box.querySelector(".fb"),v=[...box.querySelectorAll("select")].map(s=>s.value);
+  const no=t=>{fb.className="fb no";fb.innerHTML=t;LS.set("law."+cur.id,{rel:v[0],ex:v[1],ok:false});};
+  if(v.some(x=>x===""))return no("Wähle zuerst das Zeichen und den Ausdruck.");
+  const rel=REL[+v[0]],ex=+v[1];
+  const nr=(L.near||[]).find(n=>n.rel===rel&&n.ex===ex);if(nr)return no(nr.msg);
+  if(rel!==L.ok[0]||ex!==L.ok[1])return no("Das passt nicht zu den Messungen. Schau dir deine Tabelle noch einmal genau an.");
+  const rows=rowsOf(cur.id),res=rows.map(L.test).filter(x=>x!=null),good=res.filter(x=>x).length;
+  let t="✓ Richtig! ";
+  t+=res.length?`Deine Messwerte: In ${good} von ${res.length} vollständigen Zeilen gilt ${L.tl} (im Rahmen der Messgenauigkeit).${good<res.length?" Prüfe die anderen Zeilen – hast du vielleicht an der falschen Stelle gemessen?":""}`:"Prüfe das Gesetz noch mit eigenen Messwerten in der Tabelle.";
+  fb.className="fb ok";fb.innerHTML=t;LS.set("law."+cur.id,{rel:v[0],ex:v[1],ok:true,fb:t});
+}
+function jdHTML(cfg,prompt,ji){
+  const J=cfg.jd,saved=LS.get(`jd.${cfg.id}.${ji}`,null);
+  const sel=(p,opts)=>`<select data-p="${p}"><option value="">…</option>${opts.map(o=>`<option ${saved&&saved.v[p]===o?"selected":""}>${o}</option>`).join("")}</select>`;
+  return`<div class="jd" data-ji="${ji}" style="margin-bottom:12px"><p class="prompt">${prompt}</p>Je ${sel(0,A1)} ${sel(1,J.qty)}, desto ${sel(2,A1)} ${sel(3,J.res)}. <button class="btn" data-act="jd:${ji}" style="margin-left:4px">Prüfen</button><div class="fb ${saved&&saved.ok?"ok":""}">${saved&&saved.ok?"✓ Richtig! "+saved.h:""}</div></div>`;
+}
+function checkJD(ji){
+  const J=cur.jd,box=panel.querySelector(`.jd[data-ji="${ji}"]`),fb=box.querySelector(".fb");
+  const v=[...box.querySelectorAll("select")].map(s=>s.value);const no=t=>{fb.className="fb no";fb.textContent=t;LS.set(`jd.${cur.id}.${ji}`,{v,ok:false});};
+  if(v.some(x=>!x))return no("Fülle zuerst alle Lücken aus.");
+  if(!FIT[v[1]].includes(v[0])||!FIT[v[3]].includes(v[2]))return no("Prüfe die Adjektive: Passt das Wort zur Größe? Man sagt z. B. „je größer die Spannung“ und „desto höher die Temperatur“.");
+  if(v[1]===v[3])return no("Vorne und hinten steht dieselbe Größe. Welche Größe hängt von welcher ab?");
+  const m=J.ok.find(o=>o.q===v[1]&&o.r.includes(v[3]));
+  if(!m)return no("Diese Kombination passt nicht zum Versuch. Welche Größe hast du verändert, welche hat sich dadurch geändert?");
+  if(ADJ[v[0]]*ADJ[v[2]]!==m.rel)return no("Die Größen stimmen, aber die Richtung nicht. Was passiert, wenn die erste Größe wächst?");
+  const text=`Je ${v[0]} ${v[1]}, desto ${v[2]} ${v[3]}.`;
+  const dup=J.slots.some((_,k)=>{const o=LS.get(`jd.${cur.id}.${k}`,{})||{};return k!==ji&&o.ok&&o.text===text;});
+  if(dup)return no("Der Satz stimmt – aber du hast ihn schon. Hier ist ein anderer Zusammenhang gefragt.");
+  fb.className="fb ok";fb.textContent="✓ Richtig! "+m.h;LS.set(`jd.${cur.id}.${ji}`,{v,ok:true,text,h:m.h});
+}
+function answer(qi,oi){
+  const q=cur.qs[qi],box=panel.querySelector(`.q[data-qi="${qi}"]`),fb=box.querySelector(".fb"),btn=box.querySelectorAll(".opt")[oi];
+  if(oi===q.c){box.querySelectorAll(".opt").forEach(b=>b.classList.remove("wrong"));btn.classList.add("right");fb.className="fb ok";fb.innerHTML="✓ Richtig! "+(q.ex||"");const a=LS.get("ans."+cur.id,{});a[qi]=oi;LS.set("ans."+cur.id,a);}
+  else{btn.classList.add("wrong");fb.className="fb no";fb.textContent="Leider nicht. Beobachte den Versuch noch einmal genau und versuche es erneut.";}
+}
+function restoreAnswers(){if(!cur.qs)return;const a=LS.get("ans."+cur.id,{});Object.keys(a).forEach(qi=>{const q=cur.qs[qi],box=panel.querySelector(`.q[data-qi="${qi}"]`);if(!q||!box)return;
+  box.querySelectorAll(".opt")[q.c].classList.add("right");const fb=box.querySelector(".fb");fb.className="fb ok";fb.innerHTML="✓ Richtig! "+(q.ex||"");});}
+/* ---------- Merksätze ---------- */
+function summaryHTML(){
+  let h=`<div class="card"><h3>Überblick: Reihen- und Parallelschaltung</h3><table class="ov-tbl"><tr><th></th><th>Reihenschaltung</th><th>Parallelschaltung</th></tr>
+   <tr><td>Stromweg</td><td>nur ein Weg</td><td>mehrere Zweige</td></tr>
+   <tr><td>Stromstärke</td><td>überall gleich:<br>I<sub>ges</sub> = I₁ = I₂</td><td>teilt sich auf:<br>I<sub>ges</sub> = I₁ + I₂</td></tr>
+   <tr><td>Spannung</td><td>teilt sich auf:<br>U<sub>ges</sub> = U₁ + U₂</td><td>überall gleich:<br>U<sub>ges</sub> = U₁ = U₂</td></tr>
+   <tr><td>Widerstand</td><td>R<sub>ges</sub> = R₁ + R₂<br>(größer als jeder einzelne)</td><td>R<sub>ges</sub> kleiner als jeder einzelne</td></tr>
+   <tr><td>Eine Lampe fällt aus</td><td>alle aus</td><td>die anderen leuchten weiter</td></tr></table></div>
+   <div class="card"><h3>Messgeräte richtig anschließen</h3><div class="merk">Amperemeter <b>in Reihe</b> (Buchse mA oder 10A und COM) · Voltmeter <b>parallel</b> (VΩ und COM) · Ohmmeter nur <b>ohne Spannung</b> · zuerst den <b>größten Messbereich</b> wählen.</div></div>`;
+  STATIONS.filter(s=>s.merk&&s.id!=="start").forEach(s=>{
+    const jds=s.jd?s.jd.slots.map((_,ji)=>LS.get(`jd.${s.id}.${ji}`,null)).filter(x=>x&&x.ok):[],law=s.law?LS.get("law."+s.id,null):null;
+    h+=`<div class="card"><h3>${s.title}</h3>`;
+    if(s.law)h+=law&&law.ok?`<p style="margin:0 0 4px">Dein Gesetz: <b>${s.law.lhs} ${REL[+law.rel]} ${s.law.opts[+law.ex]}</b></p>`:`<p class="small" style="margin:0 0 4px">Gesetz noch nicht formuliert.</p>`;
+    if(jds.length)h+=`<p class="small" style="margin:0 0 4px">Deine Je-desto-Sätze:</p><ul style="margin:0 0 6px;padding-left:20px">${jds.map(x=>`<li><b>${esc(x.text)}</b></li>`).join("")}</ul>`;
+    h+=`<details><summary>Merksatz aufdecken</summary><div class="merk">${s.merk}</div></details></div>`;});
+  return h;
+}
+/* ---------- Selbsttest ---------- */
+function testOrder(){let o=LS.get("test.order",null);if(!o||o.length!==TEST.length){o=TEST.map(q=>q.t==="mc"?shuffle(q.o.map((_,i)=>i)):null);LS.set("test.order",o);}return o;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderTest(){
+  const box=$("#testBox"),o=testOrder(),ans=LS.get("test.ans",{}),done=LS.get("test.done",false);let h="<h3>Fragen</h3>",score=0;
+  TEST.forEach((q,i)=>{let ok=null;
+    h+=`<div class="q" data-ti="${i}"><p>${i+1}. ${q.q}</p>`;
+    if(q.t==="mc"){o[i].forEach(oi=>{const sel=ans[i]===oi;let cls=sel?"opt on":"opt";if(done){if(oi===q.c)cls+=" right";else if(sel)cls+=" wrong";}
+        h+=`<button class="${cls}" data-act="tsel:${i}:${oi}" style="${sel&&!done?"border-color:#2563eb;background:#eff6ff":""}">${q.o[oi]}</button>`;});ok=ans[i]===q.c;}
+    else{const v=ans[i]!=null?ans[i]:"";ok=parseNum(v)!=null&&Math.abs(parseNum(v)-q.a)<=q.tol;
+      h+=`<div class="myst"><input class="tnum" data-ti="${i}" type="text" inputmode="decimal" value="${esc(v)}" ${done?"disabled":""}> ${q.u}</div>`;}
+    if(done){if(ok)score++;h+=`<div class="fb ${ok?"ok":"no"}">${ok?"✓ Richtig! ":"✗ Leider falsch. "}${q.ex}</div>`;}
+    h+=`</div>`;});
+  if(!done)h+=`<div class="btns"><button class="btn primary" data-act="teval">Auswerten</button></div><div class="fb" id="tfb"></div>`;
+  else{const n=TEST.length,p=score/n;h+=`<div class="res-big">${score} von ${n} richtig</div><p>${p>=0.9?"Hervorragend! Du beherrschst Reihen- und Parallelschaltung.":p>=0.7?"Gut gemacht! Schau dir die falschen Aufgaben noch einmal an.":p>=0.5?"Ein guter Anfang. Wiederhole die Stationen zu den Aufgaben, die nicht geklappt haben.":"Arbeite die Stationen V1 bis V8 noch einmal durch und versuche es dann erneut."}</p><div class="btns"><button class="btn" data-act="treset">Test neu starten</button></div>`;}
+  box.innerHTML=h;
+  box.querySelectorAll(".tnum").forEach(inp=>inp.addEventListener("input",()=>{const a=LS.get("test.ans",{});a[inp.dataset.ti]=inp.value;LS.set("test.ans",a);}));
+}
+/* ================= Ereignisse ================= */
+panel.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b||b.disabled)return;doAction(b.dataset.act);});
+panel.addEventListener("change",ev=>{const t=ev.target;if(!t.matches("input.cell"))return;const rows=rowsOf(cur.id),i=+t.dataset.r;if(!rows[i])return;rows[i][t.dataset.k]=parseNum(t.value);LS.set("rows."+cur.id,rows);renderTable();});
+function doAction(s){
+  const[act,a1,a2]=s.split(":");
+  switch(act){
+    case"chk":checkCircuit();break;
+    case"model":setModel(!modelOn);break;
+    case"copy":{const c=LS.get("circ2."+a1,null);if(c){circ=JSON.parse(JSON.stringify(c));rt.T={};rt.burn={};pend=null;changed();refreshControls();toast("Deine Schaltung wurde übernommen.");}break;}
+    case"restore":if(!confirm("Deine Schaltung auf dieser Station durch die Musterschaltung ersetzen?"))break;circ=mkCirc(PRE[cur.sol]);rt.T={};rt.burn={};pend=null;changed();refreshControls();toast("Schaltung der Station wiederhergestellt.");break;
+    case"clearboard":if(confirm("Alle Bausteine und Kabel von der Steckplatte entfernen?")){circ.parts=[];circ.cables=circ.cables.filter(c=>c.a[0]==="j"&&c.b[0]==="j");pend=null;changed();refreshControls();toast("Steckplatte geleert.");}break;
+    case"unplug":circ.cables=circ.cables.filter(c=>![c.a,c.b].some(e=>/^j:m/.test(e)));pend=null;changed();toast("Alle Kabel der Multimeter abgezogen.");break;
+    case"fuse":circ.mm[+a1].fuse=true;rt.fuseH[+a1]=0;changed();refreshControls();toast(`Neue Sicherung in Multimeter ${+a1+1} eingesetzt.`);break;
+    case"lampfix":circ.parts.forEach(p=>{if(p.burnt){p.burnt=false;rt.T[p.id]=T0;}});changed();refreshControls();toast("Lampen ersetzt.");break;
+    case"addrow":{const rows=rowsOf(cur.id);rows.push({});LS.set("rows."+cur.id,rows);renderTable();break;}
+    case"delrow":{const rows=rowsOf(cur.id);rows.splice(+a1,1);LS.set("rows."+cur.id,rows);renderTable();break;}
+    case"clearrows":if(confirm("Alle Messwerte dieser Tabelle löschen?")){LS.set("rows."+cur.id,[]);renderTable();}break;
+    case"axis":LS.set("axis."+cur.id,+a1);renderTable();break;
+    case"fill":fillFrom(a1,+a2);break;
+    case"law":checkLaw();break;
+    case"ans":answer(+a1,+a2);break;
+    case"jd":checkJD(+a1);break;
+    case"tsel":{const a=LS.get("test.ans",{});a[a1]=+a2;LS.set("test.ans",a);renderTest();break;}
+    case"teval":{const a=LS.get("test.ans",{}),miss=TEST.filter((q,i)=>a[i]==null||(q.t==="num"&&parseNum(a[i])==null)).length;
+      if(miss){const f=$("#tfb");f.className="fb no";f.textContent=`Es fehlen noch ${miss} Antwort${miss>1?"en":""}. Beantworte zuerst alle Fragen.`;}else{LS.set("test.done",true);renderTest();}break;}
+    case"treset":LS.set("test.ans",{});LS.set("test.done",false);LS.set("test.order",null);renderTest();break;
+    case"wipe":if(confirm("Wirklich alle Tabellen, Antworten, Schaltungen und Notizen löschen?")){LS.clear();go(curIdx,true);}break;
+  }
+}
+$("#lblToggle").addEventListener("click",()=>{showLabels=!showLabels;LS.set("labels",showLabels);LBL.forEach(s=>s.visible=showLabels);const b=$("#lblToggle");b.classList.toggle("on",showLabels);b.setAttribute("aria-pressed",showLabels);});
+/* ================= Stationen wechseln ================= */
+function doneSt(s){if(s.qs){const a=LS.get("ans."+s.id,{});if(Object.keys(a).length<s.qs.length)return false;}if(s.law&&!(LS.get("law."+s.id,{})||{}).ok)return false;if(s.test)return LS.get("test.done",false);return!!(s.qs||s.law);}
+let tabsH="";function buildTabs(){const h=STATIONS.map((s,i)=>`<button data-i="${i}" class="${i===curIdx?"on":""}">${doneSt(s)?"✓ ":""}${s.tab}</button>`).join("");if(h!==tabsH){tabsH=h;$("#tabs").innerHTML=h;}}
+$("#tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)go(+b.dataset.i);});
+function loadCirc(cfg){const c=LS.get("circ2."+cfg.id,null);
+  if(c&&Array.isArray(c.parts)&&Array.isArray(c.cables)&&c.ps&&Array.isArray(c.mm)&&c.mm.length===2)return c;return mkCirc(PRE[cfg.pre]);}
+function go(i,keepView){
+  if(cur)saveCirc();
+  curIdx=i;cur=STATIONS[i];clearTimeout(toastT);$("#toast").className="";circ=loadCirc(cur);rt.T={};rt.burn={};rt.fuseH=[0,0];pend=null;topo++;
+  buildTabs();buildPanel();panel.scrollTop=0;LS.set("station",i);
+  if(ok3d&&!keepView)setView("all",true);
+  const on=$("#tabs .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+setInterval(()=>{if(cur)buildTabs();},4000);
+function setHH(){document.documentElement.style.setProperty("--hh",$("#hdr").offsetHeight+"px");}
+window.addEventListener("resize",()=>{setHH();resizeAll();});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+let sw=0,sh=0;
+function resizeAll(){if(!ok3d)return;const b=stage.getBoundingClientRect();sw=Math.max(1,b.width);sh=Math.max(1,b.height);renderer.setSize(sw,sh);
+  camera.aspect=sw/sh;camera.updateProjectionMatrix();if(!cam.anim){const z=cam.zoom;setView(cam.view,true);cam.zoom=z;applyCam();}}
+/* ---------- Live-Anzeige und Hinweise ---------- */
+const prev={cc:false,over:false};
+function events(){
+  if(rt.cc&&!prev.cc){const k=[0,1].find(m=>rt.shI[m]>0.5*PS.Imax);
+    toast(k!=null?`⚡ Kurzschluss über Multimeter ${k+1}! Ein Amperemeter hat fast keinen Widerstand. Es darf nie parallel zu einem Bauteil oder zum Netzgerät geschaltet werden.`:"⚡ Überlast: Kurzschluss! Ein Weg ohne Lampe verbindet Plus- und Minuspol. Das Netzgerät begrenzt den Strom auf 2 A.",true);}
+  if(rt.over&&!prev.over)toast("⚠ Achtung: Eine Lampe bekommt deutlich mehr Spannung als 6 V. Sie kann durchbrennen!",true);
+  prev.cc=rt.cc;prev.over=rt.over;
+}
+function ovHTMLf(){
+  const c=circ;let h=`<div class="box"><b class="h">Netzgerät</b><div class="row"><span class="k">${c.ps.on?"an":"aus"} · eingestellt ${fmt(c.ps.U,1)} V</span><span class="v lcd">${c.ps.on?fmt(Math.max(0,rt.psU),1)+" V":"–"}</span></div>${rt.cc?`<div class="hint" style="color:#b91c1c">Überlast – Kurzschluss?</div>`:""}`;
+  [0,1].forEach(k=>{const r=reading(k),D=DIAL[c.mm[k].dial],hn=meterHint(k);
+    h+=`<b class="h">Multimeter ${k+1} · ${D.k==="off"?"OFF":(D.k==="V"?"V⎓ ":D.k==="A"?"A⎓ ":"Ω ")+D.l}</b><div class="row"><span class="k">Anzeige</span><span class="v lcd">${r.q==null?"–":r.txt+" "+r.unit}</span></div>${hn?`<div class="hint">${hn}</div>`:""}`;});
+  return h+"</div>";
+}
+/* ================= Start ================= */
+let last=performance.now(),ovT=0,ovH="";
+function loop(now){
+  const dt=Math.min(.04,Math.max(0.001,(now-last)/1000));last=now;
+  if(circ){simulate(dt);events();
+    if(ok3d){animCam(dt);upd3();flowStep(dt);renderer.render(scene,camera);}
+    ovT-=dt;if(ovT<=0){ovT=0.15;const h=ovHTMLf();if(h!==ovH){ovH=h;ov.innerHTML=h;}}}
+  requestAnimationFrame(loop);
+}
+buildPal();
+ok3d=initThree();
+if(ok3d){
+  const vb=document.createElement("div");vb.id="viewbar";
+  vb.innerHTML=`<button data-v="all">⟲ Ansicht</button><button data-v="board">Platte</button><button data-v="ps">Netzgerät</button><button data-v="m0">MM 1</button><button data-v="m1">MM 2</button><span>Hintergrund ziehen: drehen · zwei Finger: zoomen</span>`;
+  stage.appendChild(vb);vb.addEventListener("click",ev=>{const b=ev.target.closest("[data-v]");if(b)setView(b.dataset.v);});
+}else{$("#nogl").style.display="flex";$("#pal").style.display="none";}
+$("#lblToggle").classList.toggle("on",showLabels);$("#modelToggle").addEventListener("click",()=>setModel(!modelOn));if(!ok3d)$("#modelToggle").style.display="none";
+setHH();resizeAll();
+go(clamp(LS.get("station",0)|0,0,STATIONS.length-1));
+resizeAll();
+if(window.ResizeObserver)new ResizeObserver(()=>resizeAll()).observe(stage);
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
